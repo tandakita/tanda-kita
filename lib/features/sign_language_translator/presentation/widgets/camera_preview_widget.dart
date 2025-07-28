@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CameraPreviewWidget extends StatelessWidget {
-  final CameraController controller;
+  final CameraController? cameraController;
   final String? currentPrediction;
   final double? confidence;
   final bool isDetecting;
@@ -10,7 +11,7 @@ class CameraPreviewWidget extends StatelessWidget {
 
   const CameraPreviewWidget({
     Key? key,
-    required this.controller,
+    this.cameraController,
     this.currentPrediction,
     this.confidence,
     this.isDetecting = false,
@@ -19,123 +20,38 @@ class CameraPreviewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!controller.value.isInitialized) {
-      return Container(
-        color: Colors.black,
-        child: const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-
-    return Stack(
+    final l10n = AppLocalizations.of(context)!;
+    
+    return Column(
       children: [
-        // Camera preview
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: AspectRatio(
-            aspectRatio: 9/16,
-            child: CameraPreview(controller),
-          ),
-        ),
-        
-        // Overlay with detection info
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isDetecting ? Colors.green : Colors.grey,
-                width: 2,
-              ),
-            ),
-            child: Stack(
-              children: [
-                // Detection overlay
-                if (isDetecting)
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: Colors.green.withOpacity(0.1),
-                      ),
-                    ),
+        Expanded(
+          child: Stack(
+            children: [
+              // Camera preview
+              if (cameraController != null && cameraController!.value.isInitialized)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: AspectRatio(
+                    aspectRatio: cameraController!.value.aspectRatio,
+                    child: CameraPreview(cameraController!),
                   ),
-                
-                // Status indicator
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: isDetecting ? Colors.green : Colors.grey,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          status ?? (isDetecting ? 'Detecting' : 'Ready'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                )
+              else
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Center(
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
                     ),
                   ),
                 ),
-                
-                // Current prediction display
-                if (currentPrediction != null && currentPrediction!.isNotEmpty)
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.8),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            currentPrediction!,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (confidence != null)
-                            Text(
-                              '${(confidence! * 100).toStringAsFixed(1)}%',
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                
-                // Hand detection frame (optional guide)
+
+              // Detection overlay with hand placement guide
+              if (cameraController != null && cameraController!.value.isInitialized) ...[
+                // Hand placement guide
                 Positioned.fill(
                   child: Center(
                     child: Container(
@@ -150,7 +66,7 @@ class CameraPreviewWidget extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text(
-                          'Place hand here',
+                          l10n.placeHandHere,
                           style: TextStyle(
                             color: Colors.white.withOpacity(0.7),
                             fontSize: 14,
@@ -174,7 +90,7 @@ class CameraPreviewWidget extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      'Hold your hand steady in front of the camera to detect sign language letters',
+                      l10n.handInstructionMessage,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
@@ -184,7 +100,7 @@ class CameraPreviewWidget extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
+            ],
           ),
         ),
       ],

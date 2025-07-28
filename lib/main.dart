@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:tandakita/features/language_learning/presentation/pages/home_screen.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
+import 'package:tandakita/features/language_learning/presentation/viewmodels/language_selection_viewmodel.dart';
+import 'package:tandakita/features/language_learning/presentation/viewmodels/home_viewmodel.dart';
+import 'package:tandakita/features/language_learning/presentation/viewmodels/practice_viewmodel.dart';
+import 'package:tandakita/features/language_learning/presentation/viewmodels/add_sign_language_viewmodel.dart';
 import 'package:tandakita/features/splash/presentation/pages/splash_screen.dart';
-
 
 void main() {
   runApp(const MyApp());
@@ -12,24 +17,74 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData(
-        appBarTheme: const AppBarTheme(backgroundColor: Colors.white, titleTextStyle: TextStyle(color: Colors.black)),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: Colors.white,
-          selectedItemColor: Colors.black,
-          selectedIconTheme: IconThemeData(color: Colors.black, size: 30),
-          unselectedItemColor: Colors.grey,
-          selectedLabelStyle: TextStyle(color: Colors.black),
-          showUnselectedLabels: true,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<LanguageSelectionViewModel>(
+          create: (context) => LanguageSelectionViewModel()..initializeLanguage(),
         ),
-        floatingActionButtonTheme: FloatingActionButtonThemeData(
-          backgroundColor: Colors.red[800],
-          foregroundColor: Colors.white,
-        )
+        ChangeNotifierProvider<HomeViewModel>(
+          create: (context) => HomeViewModel(),
+        ),
+        ChangeNotifierProvider<PracticeViewModel>(
+          create: (context) => PracticeViewModel(),
+        ),
+        ChangeNotifierProvider<AddSignLanguageViewModel>(
+          create: (context) => AddSignLanguageViewModel(),
+        ),
+      ],
+      child: Consumer<LanguageSelectionViewModel>(
+        builder: (context, languageViewModel, child) {
+          return MaterialApp(
+            title: 'TandaKita',
+            debugShowCheckedModeBanner: false,
+            
+            // Localization configuration
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('id'), // Indonesian
+              Locale('en'), // English
+            ],
+            locale: languageViewModel.currentLocale,
+            
+            theme: ThemeData(
+              appBarTheme: const AppBarTheme(
+                backgroundColor: Colors.white, 
+                titleTextStyle: TextStyle(color: Colors.black),
+                elevation: 0,
+                iconTheme: IconThemeData(color: Colors.black),
+              ),
+              bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+                backgroundColor: Colors.white,
+                selectedItemColor: Colors.black,
+                selectedIconTheme: IconThemeData(color: Colors.black, size: 30),
+                unselectedItemColor: Colors.grey,
+                selectedLabelStyle: TextStyle(color: Colors.black),
+                showUnselectedLabels: true,
+              ),
+              floatingActionButtonTheme: FloatingActionButtonThemeData(
+                backgroundColor: Colors.red[800],
+                foregroundColor: Colors.white,
+              ),
+              elevatedButtonTheme: ElevatedButtonThemeData(
+                style: ElevatedButton.styleFrom(
+                  elevation: 2,
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            
+            home: const SplashScreen(),
+          );
+        },
       ),
-      debugShowCheckedModeBanner: false,
-      home: const SplashScreen(),
     );
   }
 }

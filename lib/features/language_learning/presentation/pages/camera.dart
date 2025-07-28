@@ -6,6 +6,7 @@ import 'package:tandakita/core/helper/image_classification_helper.dart';
 class CameraScreen extends StatefulWidget {
   const CameraScreen({required this.onClassificationUpdate, super.key});
 
+
   final Function(String) onClassificationUpdate;
 
   @override
@@ -17,10 +18,11 @@ class CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver 
   late ImageClassificationHelper imageClassificationHelper;
   Map<String, double>? classification;
   bool _isProcessing = false;
+  int currentActiveCamera = 1; // 0 for front, 1 for back
 
   // init camera
   initCamera() async {
-    final cameraDescription = (await availableCameras())[1];
+    final cameraDescription = (await availableCameras())[currentActiveCamera];
     cameraController = CameraController(cameraDescription, ResolutionPreset.high,
         imageFormatGroup: Platform.isIOS ? ImageFormatGroup.bgra8888 : ImageFormatGroup.yuv420);
     cameraController.initialize().then((value) {
@@ -100,7 +102,7 @@ class CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver 
     var scale = size.aspectRatio * camera.aspectRatio;
 
     // to prevent scaling down, invert the value
-    if (scale < 1) scale = 1 / scale;
+    if (scale < 1) scale = 0.7 / scale;
 
     return Center(
       child: CameraPreview(cameraController),
@@ -154,16 +156,34 @@ class CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver 
     var scale = size.aspectRatio * camera.aspectRatio;
 
     // to prevent scaling down, invert the value
-    if (scale < 1) scale = 0.5 / scale;
+    if (scale < 1) scale = 0.7 / scale;
 
     return SafeArea(
-      child: SizedBox(
-        child: Transform.scale(
-          scale: scale,
-          child: Column(
-            children: list,
+      child: Stack(
+        children: [
+          IconButton(
+            color: Colors.black,
+            icon: const Icon(Icons.flip_camera_ios, color: Colors.black,),
+            onPressed: () async {
+              // stop image stream
+              await cameraController.stopImageStream();
+              // switch camera
+              setState(() {
+                currentActiveCamera = (currentActiveCamera + 1) % 2; // toggle between 0 and 1
+              });
+              // reinitialize camera
+              await initCamera();
+            },
           ),
-        ),
+          SizedBox(
+            child: Transform.scale(
+              scale: scale,
+              child: Column(
+                children: list,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:tandakita/core/widgets/tts_button.dart';
 
 class TranscribeScreen extends StatefulWidget {
@@ -109,15 +110,17 @@ class _TranscribeScreenState extends State<TranscribeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.transparent,
         iconTheme: const IconThemeData(color: Colors.black),
         centerTitle: true,
-        title: const Text(
-          'Transcribe',
-          style: TextStyle(color: Colors.black),
+        title: Text(
+          l10n.transcribe,
+          style: const TextStyle(color: Colors.black),
         ),
         leading: Row(
           children: [
@@ -142,7 +145,7 @@ class _TranscribeScreenState extends State<TranscribeScreen> {
                 padding: const EdgeInsets.all(16.0),
                 child: _transcribedText.isEmpty
                     ? Text(
-                        'Klik tombol rekam untuk memulai rekaman',
+                        l10n.clickRecordToStart,
                         style: TextStyle(
                           fontSize: 16,
                           color: Colors.grey[700],
@@ -166,18 +169,18 @@ class _TranscribeScreenState extends State<TranscribeScreen> {
               children: [
                 IconButtonWidget(
                   iconData: Icons.delete,
-                  label: 'Hapus',
+                  label: l10n.delete,
                   onTap: _clearText,
                 ),
                 IconButtonWidget(
                   iconData: _isSpeaking ? Icons.stop : Icons.volume_up,
-                  label: _isSpeaking ? 'Stop' : 'Putar',
+                  label: _isSpeaking ? l10n.stop : l10n.playAudio,
                   isEnabled: _transcribedText.isNotEmpty,
                   onTap: _toggleSpeaking,
                 ),
                 IconButtonWidget(
                   iconData: _isListening ? Icons.stop : Icons.mic,
-                  label: _isListening ? 'Stop' : 'Rekam',
+                  label: _isListening ? l10n.stop : l10n.record,
                   isPrimary: true,
                   onTap: _toggleRecording,
                 ),
@@ -194,48 +197,49 @@ class IconButtonWidget extends StatelessWidget {
   final IconData iconData;
   final String label;
   final VoidCallback onTap;
-  final bool isPrimary;
   final bool isEnabled;
+  final bool isPrimary;
 
   const IconButtonWidget({
     Key? key,
     required this.iconData,
     required this.label,
     required this.onTap,
-    this.isPrimary = false,
     this.isEnabled = true,
+    this.isPrimary = false,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: isEnabled ? 1.0 : 0.5,
-      child: GestureDetector(
-        onTap: isEnabled ? onTap : null,
-        child: Column(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: isPrimary ? Colors.blue.shade900 : Colors.transparent,
-                shape: BoxShape.circle,
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Icon(
-                iconData,
-                size: 30,
-                color: isPrimary ? Colors.white : Colors.black,
-              ),
+    return GestureDetector(
+      onTap: isEnabled ? onTap : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: isPrimary 
+                ? (isEnabled ? Colors.red : Colors.grey[400])
+                : (isEnabled ? Colors.blue : Colors.grey[400]),
+              borderRadius: BorderRadius.circular(30),
             ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 16,
-                color: isPrimary ? Colors.blue.shade900 : Colors.black,
-              ),
+            child: Icon(
+              iconData,
+              color: Colors.white,
+              size: 30,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: isEnabled ? Colors.black : Colors.grey[600],
+            ),
+          ),
+        ],
       ),
     );
   }

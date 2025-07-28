@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/home_screen.dart';
 import 'package:tandakita/features/authentication/presentation/pages/register_screen.dart';
 
@@ -15,6 +16,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -24,10 +27,10 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 80),
-              const Text(
-                'TandaKita',
+              Text(
+                l10n.appTitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF1A2E46),
@@ -36,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 80),
               TextField(
                 decoration: InputDecoration(
-                  labelText: 'Email',
+                  labelText: l10n.email,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -50,7 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
               TextField(
                 obscureText: _obscureText,
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: l10n.password,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -60,8 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscureText ? Icons.visibility_off : Icons.visibility,
-                      color: Colors.grey,
+                      _obscureText ? Icons.visibility : Icons.visibility_off,
                     ),
                     onPressed: () {
                       setState(() {
@@ -71,19 +73,30 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Checkbox(
                     value: _rememberMe,
                     onChanged: (value) {
                       setState(() {
-                        _rememberMe = value!;
+                        _rememberMe = value ?? false;
                       });
                     },
-                    shape: CircleBorder(),
                   ),
-                  const Text('Ingatkan saya nanti'),
+                  Text(l10n.rememberMe),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () {
+                      // Handle forgot password
+                    },
+                    child: Text(
+                      l10n.forgotPassword,
+                      style: const TextStyle(
+                        color: Color(0xFF1A2E46),
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
@@ -92,22 +105,23 @@ class _LoginScreenState extends State<LoginScreen> {
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const HomeScreen(), // Replace with your home screen
+                      builder: (context) => const HomeScreen(),
                     ),
                   );
                 },
-                child: const Text(
-                  'Masuk',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
                 style: ElevatedButton.styleFrom(
-                  primary: const Color(0xFF1A2E46),
+                  backgroundColor: const Color(0xFF1A2E46),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Text(
+                  l10n.signIn,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -117,19 +131,19 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Belum Punya Akun? '),
+                    Text(l10n.dontHaveAccount),
                     TextButton(
                       onPressed: () {
-                        Navigator.push(
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const RegisterScreen(), // Replace with your registration screen
+                            builder: (context) => const RegisterScreen(),
                           ),
                         );
                       },
-                      child: const Text(
-                        'Daftar',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.signUp,
+                        style: const TextStyle(
                           color: Color(0xFF1A2E46),
                           fontWeight: FontWeight.bold,
                         ),
