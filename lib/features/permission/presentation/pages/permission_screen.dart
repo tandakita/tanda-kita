@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:tandakita/features/authentication/presentation/pages/login_screen.dart';
 
 class PermissionScreen extends StatelessWidget {
@@ -6,6 +7,8 @@ class PermissionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -15,9 +18,9 @@ class PermissionScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const SizedBox(height: 30),
-              const Text(
-                'Izinkan TandaKita untuk mengakses',
-                style: TextStyle(
+              Text(
+                l10n.permissionTitle,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -26,12 +29,12 @@ class PermissionScreen extends StatelessWidget {
               const SizedBox(height: 80),
               PermissionItem(
                 icon: Icons.camera_alt_outlined,
-                text: 'Kamera untuk mendeteksi\nbahasa isyarat',
+                text: l10n.cameraPermission,
               ),
               const SizedBox(height: 40),
               PermissionItem(
                 icon: Icons.mic_outlined,
-                text: 'Mikrofon untuk mengenali\nsuara',
+                text: l10n.microphonePermission,
               ),
               const Spacer(),
               Padding(
@@ -55,9 +58,9 @@ class PermissionScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: const Text(
-                      'Izinkan',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.allow,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

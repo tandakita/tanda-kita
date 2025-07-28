@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:camera/camera.dart';
 import '../bloc/translator_bloc.dart';
 import '../widgets/sentence_display_widget.dart';
@@ -127,10 +128,12 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: const Text('Sign Language Translator'),
+        title: Text(l10n.signLanguageTranslator),
         backgroundColor: Colors.blue[800],
         foregroundColor: Colors.white,
         elevation: 0,
@@ -157,7 +160,7 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                   Icon(Icons.error, size: 64, color: Colors.red[400]),
                   const SizedBox(height: 16),
                   Text(
-                    'Error: ${state.message}',
+                    l10n.errorMessage(state.message),
                     style: const TextStyle(fontSize: 16),
                     textAlign: TextAlign.center,
                   ),
@@ -166,7 +169,7 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                     onPressed: () {
                       context.read<TranslatorBloc>().add(TranslatorInitialized());
                     },
-                    child: const Text('Retry'),
+                    child: Text(l10n.retry),
                   ),
                 ],
               ),
@@ -182,13 +185,15 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: _isCameraInitialized
-                        ? CameraPreviewWidget(
-                            controller: _cameraController,
-                            currentPrediction: _currentPrediction,
-                            confidence: _currentConfidence,
-                            isDetecting: _isDetecting,
-                            status: _isPaused ? 'Paused' : null,
-                          )
+                        ?
+                    // CameraPreviewWidget(
+                    //         controller: _cameraController,
+                    //         currentPrediction: _currentPrediction,
+                    //         confidence: _currentConfidence,
+                    //         isDetecting: _isDetecting,
+                    //         status: _isPaused ? l10n.paused : null,
+                    //       )
+                    Container()
                         : Container(
                             decoration: BoxDecoration(
                               color: Colors.black,
@@ -255,27 +260,34 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
   }
 
   void _showSettingsDialog() {
+    final l10n = AppLocalizations.of(context)!;
+    
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Settings'),
-        content: const TranslationControlsSettings(
-          confidenceThreshold: 0.7,
-          wordCompletionTimeout: 1000,
-          enableWordSuggestions: true,
-          enableAutoComplete: false,
+        title: Text(l10n.settings),
+        content: const SingleChildScrollView(
+          child: TranslationControlsWidget(
+            onWordComplete: null,
+            onRemoveWord: null,
+            onClearSentence: null,
+            onSaveSentence: null,
+            onPause: null,
+            onResume: null,
+            isPaused: false,
+            canCompleteWord: false,
+            canRemoveWord: false,
+            canSaveSentence: false,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
-            onPressed: () {
-              // Save settings
-              Navigator.of(context).pop();
-            },
-            child: const Text('Save'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.save),
           ),
         ],
       ),

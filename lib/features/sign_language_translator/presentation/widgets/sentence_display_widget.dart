@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../domain/entities/sentence.dart';
 import '../../domain/entities/word.dart';
 import '../../domain/entities/detected_sign.dart';
@@ -23,6 +24,8 @@ class SentenceDisplayWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
@@ -33,41 +36,44 @@ class SentenceDisplayWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with title and speak button
+          // Sentence label with speak button
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Sentence',
-                style: TextStyle(
+                l10n.sentence,
+                style: const TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey[700],
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey,
                 ),
               ),
-              if (sentence.fullText.isNotEmpty && onSpeakSentence != null)
+              const Spacer(),
+              if (sentence.fullText.isNotEmpty)
                 IconButton(
-                  icon: const Icon(Icons.volume_up),
                   onPressed: onSpeakSentence,
-                  tooltip: 'Speak sentence',
+                  icon: const Icon(Icons.volume_up),
+                  iconSize: 20,
+                  color: Colors.blue[600],
+                  tooltip: l10n.speakSentence,
                 ),
             ],
           ),
+          
           const SizedBox(height: 8),
           
-          // Sentence display
-                     Container(
-             width: double.infinity,
-             constraints: const BoxConstraints(minHeight: 60),
-             padding: const EdgeInsets.all(12),
+          // Sentence display area
+          Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 100),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.grey[200]!),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade300),
             ),
             child: sentence.fullText.isEmpty
                 ? Text(
-                    'Start signing to build your sentence...',
+                    l10n.startSigningMessage,
                     style: TextStyle(
                       fontSize: 16,
                       color: Colors.grey[500],

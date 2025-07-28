@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/add_sign_language_screen.dart';
 
 class PracticeScreen extends StatelessWidget {
@@ -17,9 +18,11 @@ class PracticeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kata Isyarat'),
+        title: Text(l10n.signLanguageWords),
         centerTitle: true,
         leading: Row(
           children: [
@@ -39,7 +42,7 @@ class PracticeScreen extends StatelessWidget {
             const SizedBox(height: 10),
             TextField(
               decoration: InputDecoration(
-                hintText: 'Cari Kata',
+                hintText: l10n.findWord,
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -101,16 +104,20 @@ class PracticeScreen extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        // color: Colors.red,
         onPressed: () {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => const AddSignLanguageWordScreen(), // Replace with your add sign language screen
+              builder: (context) => const AddSignLanguageWordScreen(),
             ),
           );
         },
-        child: const Icon(Icons.add),
+        backgroundColor: Colors.blue.shade700,
+        child: const Icon(
+          Icons.add,
+          color: Colors.white,
+        ),
+        tooltip: l10n.addSignLanguage,
       ),
     );
   }

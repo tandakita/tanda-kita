@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../services/tts_service.dart';
 
 class TtsSettingsWidget extends StatefulWidget {
@@ -37,6 +38,8 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -52,7 +55,7 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
         // Language Selection
         Row(
           children: [
-            const Text('Language: '),
+            Text('${l10n.language}: '),
             const SizedBox(width: 8),
             DropdownButton<String>(
               value: _selectedLanguage,
@@ -78,7 +81,7 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
         // Speech Rate
         Row(
           children: [
-            const Text('Speech Rate: '),
+            Text('${l10n.speechRate}: '),
             Expanded(
               child: Slider(
                 value: _speechRate,
@@ -100,7 +103,7 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
         // Volume
         Row(
           children: [
-            const Text('Volume: '),
+            Text('${l10n.volume}: '),
             Expanded(
               child: Slider(
                 value: _volume,
@@ -122,7 +125,7 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
         // Pitch
         Row(
           children: [
-            const Text('Pitch: '),
+            Text('${l10n.pitch}: '),
             Expanded(
               child: Slider(
                 value: _pitch,
@@ -143,12 +146,14 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
 
         const SizedBox(height: 16),
 
-        // Test Button
-        ElevatedButton(
-          onPressed: () {
-            _ttsService.speak("Ini adalah tes suara untuk aplikasi tanda kita");
-          },
-          child: const Text('Test Speech'),
+        // Test Speech Button
+        Center(
+          child: ElevatedButton(
+            onPressed: () {
+              _ttsService.speak(l10n.testSpeech);
+            },
+            child: Text(l10n.testSpeech),
+          ),
         ),
       ],
     );

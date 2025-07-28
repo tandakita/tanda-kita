@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/camera.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/practice_screen.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/transcribe_screen.dart';
@@ -25,13 +26,23 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isModelLoaded = false;
   bool _isCameraInitialized = false;
   bool _isProcessing = false;
-  String _status = 'Initializing...';
+  String _status = '';
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeApp();
+    });
+  }
 
-    _initializeApp();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final l10n = AppLocalizations.of(context)!;
+    if (_status.isEmpty) {
+      _status = l10n.initializing;
+    }
   }
 
   Future<void> _initializeApp() async {
@@ -41,9 +52,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadModel() async {
+    final l10n = AppLocalizations.of(context)!;
     try {
       setState(() {
-        _status = 'Loading model...';
+        _status = l10n.loadingModel;
       });
 
       final options = InterpreterOptions()
@@ -53,13 +65,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() {
         _isModelLoaded = true;
-        _status = 'Model loaded successfully';
+        _status = l10n.modelLoadedSuccessfully;
       });
 
       print('Model loaded successfully');
     } catch (e) {
       setState(() {
-        _status = 'Error loading model: $e';
+        _status = l10n.errorLoadingModel(e.toString());
       });
       print('Error loading model: $e');
     }
@@ -77,17 +89,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _initializeCamera() async {
+    final l10n = AppLocalizations.of(context)!;
     cameras = await availableCameras();
     if (cameras.isEmpty) {
       setState(() {
-        _status = 'No cameras available';
+        _status = l10n.noCamerasAvailable;
       });
       return;
     }
 
     try {
       setState(() {
-        _status = 'Initializing camera...';
+        _status = l10n.initializingCamera;
       });
 
       _cameraController = CameraController(
@@ -100,14 +113,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() {
         _isCameraInitialized = true;
-        _status = 'Ready for detection';
+        _status = l10n.readyForDetection;
       });
 
       // Start image stream for real-time processing
       _cameraController!.startImageStream(_processCameraImage);
     } catch (e) {
       setState(() {
-        _status = 'Error initializing camera: $e';
+        _status = l10n.errorInitializingCamera(e.toString());
       });
       print('Error initializing camera: $e');
     }
@@ -218,6 +231,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       appBar: AppBar(
         // automaticallyImplyLeading: false,
@@ -268,12 +283,19 @@ class _HomeScreenState extends State<HomeScreen> {
                                     child: Container(
                                       width: 240,
                                       height: 460,
-                                      child: CameraScreen(onClassificationUpdate: (String value) {
-                                        setState(() {
-                                          _currentPrediction = value.split(' ')[0];
-                                          _confidence = double.parse(value.split(' ')[1]);
-                                        });
-                                      }),
+                                      child: Column(
+                                        children: [
+                                          CameraScreen(
+                                            onClassificationUpdate: (String value) {
+                                              setState(() {
+                                                _currentPrediction = value.split(' ')[0];
+                                                _confidence = double.parse(value.split(' ')[1]);
+                                              });
+                                            },
+                                            // currentActiveCamera: currentActiveCamera,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -304,8 +326,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
-                      'Klik Play untuk merekam dan menerjemahkan gerakan',
+                    Text(
+                      l10n.clickPlayToRecord,
                       style: TextStyle(fontSize: 16),
                       textAlign: TextAlign.center,
                     ),
@@ -345,7 +367,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           children: [
                             Text(
-                              'Detected Sign',
+                              l10n.detectedSign,
                               style: TextStyle(
                                 fontSize: 16,
                                 color: Colors.grey.shade600,
@@ -364,7 +386,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             if (_currentPrediction.isNotEmpty) ...[
                               const SizedBox(height: 8),
                               Text(
-                                'Confidence: ${(_confidence * 100).toStringAsFixed(1)}%',
+                                l10n.confidence((_confidence * 100).toStringAsFixed(1)),
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.grey.shade600,
@@ -374,36 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 20),
-
-                      // // Instructions
-                      // Container(
-                      //   padding: const EdgeInsets.all(16),
-                      //   decoration: BoxDecoration(
-                      //     color: Colors.blue.shade50,
-                      //     borderRadius: BorderRadius.circular(10),
-                      //   ),
-                      //   child: Column(
-                      //     children: [
-                      //       Icon(
-                      //         Icons.info_outline,
-                      //         color: Colors.blue.shade700,
-                      //         size: 24,
-                      //       ),
-                      //       const SizedBox(height: 8),
-                      //       Text(
-                      //         'Position your hand clearly in front of the camera to detect sign language letters A-Z',
-                      //         style: TextStyle(
-                      //           fontSize: 14,
-                      //           color: Colors.blue.shade700,
-                      //           fontWeight: FontWeight.w500,
-                      //         ),
-                      //         textAlign: TextAlign.center,
-                      //       ),
-                      //     ],
-                      //   ),
-                      // ),
                     ],
                   ),
                 ),
@@ -418,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onPressed: () {
                       _toggleCamera();
                     },
-                    child: const Text('Play'),
+                    child: Text(l10n.play),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
                       minimumSize: const Size(200, 50),
@@ -431,18 +424,18 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
-        items: const [
+        items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.home),
-            label: 'Home',
+            label: l10n.home,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.transcribe),
-            label: 'Transcribe',
+            label: l10n.transcribe,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.school),
-            label: 'Practice',
+            label: l10n.practice,
           ),
         ],
         selectedItemColor: Colors.blue,

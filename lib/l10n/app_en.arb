@@ -1,0 +1,169 @@
+{
+  "@@locale": "en",
+  "appTitle": "TandaKita",
+  
+  "languageSelection": "Select Language",
+  "indonesian": "Indonesian",
+  "english": "English",
+  "next": "Next",
+  
+  "permissionTitle": "Allow TandaKita to access",
+  "cameraPermission": "Camera to detect\nsign language",
+  "microphonePermission": "Microphone to recognize\nvoice",
+  "allow": "Allow",
+  "requestingPermission": "Requesting permission...",
+  "success": "Success!",
+  "permissionGrantedMessage": "All permissions have been granted. You can continue to the login page.",
+  "continueAction": "Continue",
+  "permissionRequired": "Permission Required",
+  "permissionDeniedMessage": "The app requires access to {permissions} to function properly. Please grant permission or open settings to enable permissions manually.",
+  "@permissionDeniedMessage": {
+    "placeholders": {
+      "permissions": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "tryAgain": "Try Again",
+  "settings": "Settings",
+  "error": "Error",
+  "permissionErrorMessage": "An error occurred while requesting permission. Please try again.",
+  "ok": "OK",
+  
+  "home": "Home",
+  "transcribe": "Transcribe",
+  "practice": "Practice",
+  "clickPlayToRecord": "Click Play to record and translate gestures",
+  "detectedSign": "Detected Sign",
+  "confidence": "Confidence: {percentage}%",
+  "@confidence": {
+    "placeholders": {
+      "percentage": {
+        "type": "String"
+      }
+    }
+  },
+  "play": "Play",
+  "initializing": "Initializing...",
+  "loadingModel": "Loading model...",
+  "modelLoadedSuccessfully": "Model loaded successfully",
+  "errorLoadingModel": "Error loading model: {error}",
+  "@errorLoadingModel": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noCamerasAvailable": "No cameras available",
+  "initializingCamera": "Initializing camera...",
+  "readyForDetection": "Ready for detection",
+  "errorInitializingCamera": "Error initializing camera: {error}",
+  "@errorInitializingCamera": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  
+  "login": "Login",
+  "register": "Register",
+  "email": "Email",
+  "password": "Password",
+  "confirmPassword": "Confirm Password",
+  "username": "Username",
+  "forgotPassword": "Forgot Password?",
+  "dontHaveAccount": "Don't have an account?",
+  "alreadyHaveAccount": "Already have an account?",
+  "signIn": "Sign In",
+  "signUp": "Sign Up",
+  "rememberMe": "Remember Me",
+  
+  "camera": "Camera",
+  "microphone": "Microphone",
+  "and": "and",
+  
+  "welcome": "Welcome!",
+  "welcomeMessage": "Translate sign language in real-time",
+  
+  "clickRecordToStart": "Click record button to start recording",
+  "delete": "Delete",
+  "playAudio": "Play",
+  "record": "Record",
+  "stop": "Stop",
+  
+  "signLanguageWords": "Sign Language Words",
+  "addSignLanguage": "Add Sign Language",
+  "howToCreateGif": "How to Create GIF",
+  "enterWordDescription": "Enter word description",
+  "save": "Save",
+  "uploadGif": "Upload GIF",
+  "selectGifFile": "Select GIF file",
+  
+  "signLanguageTranslator": "Sign Language Translator",
+  "retry": "Retry",
+  "errorMessage": "Error: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  
+  "placeHandHere": "Place hand here",
+  "handInstructionMessage": "Hold your hand steady in front of the camera to detect sign language letters",
+  
+  "sentence": "Sentence",
+  "speakSentence": "Speak sentence",
+  "startSigningMessage": "Start signing to build your sentence...",
+  
+  "translationSettings": "Translation Settings",
+  "confidenceThreshold": "Confidence Threshold: {percentage}%",
+  "@confidenceThreshold": {
+    "placeholders": {
+      "percentage": {
+        "type": "String"
+      }
+    }
+  },
+  "wordCompletionTimeout": "Word Completion Timeout: {timeout}ms",
+  "@wordCompletionTimeout": {
+    "placeholders": {
+      "timeout": {
+        "type": "String"
+      }
+    }
+  },
+  "enableWordSuggestions": "Enable Word Suggestions",
+  "showWordCompletionSuggestions": "Show word completion suggestions",
+  "autoSaveTranslations": "Auto-save Translations",
+  "saveTranslationsAutomatically": "Save translations automatically",
+  
+  "wordCompleted": "Word Completed",
+  "removeWord": "Remove Word",
+  "clearSentence": "Clear Sentence",
+  "saveSentence": "Save Sentence",
+  "pause": "Pause",
+  "resume": "Resume",
+  "findWord": "Find word",
+  
+  "enableAutoComplete": "Enable Auto-Complete",
+  "autoCompleteDescription": "Automatically complete words when possible",
+  "language": "Language",
+  "speechRate": "Speech Rate",
+  "volume": "Volume",
+  "pitch": "Pitch",
+  "testSpeech": "Test Speech",
+  
+  "gifTutorialStep1": "1. Download Gif Maker from Play Store",
+  "gifTutorialStep2": "2. Open Gif Maker App",
+  "gifTutorialStep3": "3. Add the video file you want to make into GIF",
+  "gifTutorialStep4": "4. Please edit the duration of the GIF video",
+  "gifTutorialStep5": "5. Save the GIF video",
+  
+  "completeWord": "Complete Word",
+  "clearAll": "Clear All"
+}

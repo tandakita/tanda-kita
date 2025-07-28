@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -13,6 +14,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -25,10 +28,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 40),
-                  const Text(
-                    'TandaKita',
+                  Text(
+                    l10n.appTitle,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1A2E47),
@@ -37,8 +40,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 60),
                   TextField(
                     decoration: InputDecoration(
-                      hintText: 'Username',
-                      contentPadding: EdgeInsets.all(16),
+                      hintText: l10n.username,
+                      contentPadding: const EdgeInsets.all(16),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -47,8 +50,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 16),
                   TextField(
                     decoration: InputDecoration(
-                      hintText: 'Email',
-                      contentPadding: EdgeInsets.all(16),
+                      hintText: l10n.email,
+                      contentPadding: const EdgeInsets.all(16),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -58,15 +61,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextField(
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      hintText: 'Password',
-                      contentPadding: EdgeInsets.all(16),
+                      hintText: l10n.password,
+                      contentPadding: const EdgeInsets.all(16),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                          color: Colors.grey,
+                          _obscurePassword ? Icons.visibility : Icons.visibility_off,
                         ),
                         onPressed: () {
                           setState(() {
@@ -80,15 +82,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextField(
                     obscureText: _obscureConfirmPassword,
                     decoration: InputDecoration(
-                      hintText: 'Konfirmasi Password',
-                      contentPadding: EdgeInsets.all(16),
+                      hintText: l10n.confirmPassword,
+                      contentPadding: const EdgeInsets.all(16),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
-                          color: Colors.grey,
+                          _obscureConfirmPassword ? Icons.visibility : Icons.visibility_off,
                         ),
                         onPressed: () {
                           setState(() {
@@ -101,11 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: () {
-                      // Handle registration logic here
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Registrasi berhasil!')),
-                      );
-                      Navigator.pop(context); // Navigate back to login screen
+                      // Handle registration
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1A2E47),
@@ -114,28 +111,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: const Text(
-                      'Daftar',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.signUp,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        color: Colors.white,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: const Text(
-                      'Sudah Punya Akun? Masuk',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.black87,
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(l10n.alreadyHaveAccount),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        child: Text(
+                          l10n.signIn,
+                          style: const TextStyle(
+                            color: Color(0xFF1A2E47),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 40),
                 ],
               ),
             ),

@@ -1,0 +1,169 @@
+{
+  "@@locale": "id",
+  "appTitle": "TandaKita",
+  
+  "languageSelection": "Pilih Bahasa",
+  "indonesian": "Indonesia",
+  "english": "Inggris",
+  "next": "Berikutnya",
+  
+  "permissionTitle": "Izinkan TandaKita untuk mengakses",
+  "cameraPermission": "Kamera untuk mendeteksi\nbahasa isyarat",
+  "microphonePermission": "Mikrofon untuk mengenali\nsuara",
+  "allow": "Izinkan",
+  "requestingPermission": "Meminta izin akses...",
+  "success": "Berhasil!",
+  "permissionGrantedMessage": "Semua izin telah diberikan. Anda dapat melanjutkan ke halaman login.",
+  "continueAction": "Lanjut",
+  "permissionRequired": "Izin Diperlukan",
+  "permissionDeniedMessage": "Aplikasi memerlukan izin akses {permissions} untuk berfungsi dengan baik. Silakan berikan izin atau buka pengaturan untuk mengaktifkan izin secara manual.",
+  "@permissionDeniedMessage": {
+    "placeholders": {
+      "permissions": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Batal",
+  "tryAgain": "Coba Lagi",
+  "settings": "Pengaturan",
+  "error": "Error",
+  "permissionErrorMessage": "Terjadi kesalahan saat meminta izin. Silakan coba lagi.",
+  "ok": "OK",
+  
+  "home": "Beranda",
+  "transcribe": "Transkripsi",
+  "practice": "Latihan",
+  "clickPlayToRecord": "Klik Play untuk merekam dan menerjemahkan gerakan",
+  "detectedSign": "Tanda Terdeteksi",
+  "confidence": "Kepercayaan: {percentage}%",
+  "@confidence": {
+    "placeholders": {
+      "percentage": {
+        "type": "String"
+      }
+    }
+  },
+  "play": "Putar",
+  "initializing": "Menginisialisasi...",
+  "loadingModel": "Memuat model...",
+  "modelLoadedSuccessfully": "Model berhasil dimuat",
+  "errorLoadingModel": "Error memuat model: {error}",
+  "@errorLoadingModel": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noCamerasAvailable": "Tidak ada kamera tersedia",
+  "initializingCamera": "Menginisialisasi kamera...",
+  "readyForDetection": "Siap untuk deteksi",
+  "errorInitializingCamera": "Error menginisialisasi kamera: {error}",
+  "@errorInitializingCamera": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  
+  "login": "Masuk",
+  "register": "Daftar",
+  "email": "Email",
+  "password": "Kata Sandi",
+  "confirmPassword": "Konfirmasi Kata Sandi",
+  "username": "Nama Pengguna",
+  "forgotPassword": "Lupa Kata Sandi?",
+  "dontHaveAccount": "Belum punya akun?",
+  "alreadyHaveAccount": "Sudah punya akun?",
+  "signIn": "Masuk",
+  "signUp": "Daftar",
+  "rememberMe": "Ingat Saya",
+  
+  "camera": "Kamera",
+  "microphone": "Mikrofon",
+  "and": "dan",
+  
+  "welcome": "Selamat Datang!",
+  "welcomeMessage": "Terjemahkan bahasa isyarat secara realtime",
+  
+  "clickRecordToStart": "Klik tombol rekam untuk memulai rekaman",
+  "delete": "Hapus",
+  "playAudio": "Putar",
+  "record": "Rekam",
+  "stop": "Stop",
+  
+  "signLanguageWords": "Kata Isyarat",
+  "addSignLanguage": "Tambah Bahasa Isyarat",
+  "howToCreateGif": "Cara Membuat GIF",
+  "enterWordDescription": "Masukkan deskripsi kata",
+  "save": "Simpan",
+  "uploadGif": "Unggah GIF",
+  "selectGifFile": "Pilih file GIF",
+  
+  "signLanguageTranslator": "Penerjemah Bahasa Isyarat",
+  "retry": "Coba Lagi",
+  "errorMessage": "Error: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  
+  "placeHandHere": "Letakkan tangan di sini",
+  "handInstructionMessage": "Tahan tangan Anda dengan stabil di depan kamera untuk mendeteksi huruf bahasa isyarat",
+  
+  "sentence": "Kalimat",
+  "speakSentence": "Ucapkan kalimat",
+  "startSigningMessage": "Mulai menandatangani untuk membuat kalimat Anda...",
+  
+  "translationSettings": "Pengaturan Terjemahan",
+  "confidenceThreshold": "Ambang Kepercayaan: {percentage}%",
+  "@confidenceThreshold": {
+    "placeholders": {
+      "percentage": {
+        "type": "String"
+      }
+    }
+  },
+  "wordCompletionTimeout": "Timeout Penyelesaian Kata: {timeout}ms",
+  "@wordCompletionTimeout": {
+    "placeholders": {
+      "timeout": {
+        "type": "String"
+      }
+    }
+  },
+  "enableWordSuggestions": "Aktifkan Saran Kata",
+  "showWordCompletionSuggestions": "Tampilkan saran penyelesaian kata",
+  "autoSaveTranslations": "Simpan Otomatis Terjemahan",
+  "saveTranslationsAutomatically": "Simpan terjemahan secara otomatis",
+  
+  "wordCompleted": "Kata Selesai",
+  "removeWord": "Hapus Kata",
+  "clearSentence": "Hapus Kalimat",
+  "saveSentence": "Simpan Kalimat",
+  "pause": "Jeda",
+  "resume": "Lanjutkan",
+  "findWord": "Cari Kata",
+  
+  "enableAutoComplete": "Aktifkan Pelengkapan Otomatis",
+  "autoCompleteDescription": "Otomatis melengkapi kata jika memungkinkan",
+  "language": "Bahasa",
+  "speechRate": "Kecepatan Bicara",
+  "volume": "Volume",
+  "pitch": "Nada",
+  "testSpeech": "Tes Suara",
+  
+  "gifTutorialStep1": "1. Download Gif Maker di Playstore",
+  "gifTutorialStep2": "2. Buka Aplikasi Gif Maker",
+  "gifTutorialStep3": "3. Tambahkan File video yang ingin dibuat Gif",
+  "gifTutorialStep4": "4. Silahkan edit durasi video Gifnya",
+  "gifTutorialStep5": "5. Simpan video Gif",
+  
+  "completeWord": "Lengkapi Kata",
+  "clearAll": "Hapus Semua"
+} 
