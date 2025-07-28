@@ -3,6 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/language_selection_viewmodel.dart';
+import 'package:tandakita/features/language_learning/presentation/viewmodels/home_viewmodel.dart';
+import 'package:tandakita/features/language_learning/presentation/viewmodels/practice_viewmodel.dart';
+import 'package:tandakita/features/language_learning/presentation/viewmodels/add_sign_language_viewmodel.dart';
 import 'package:tandakita/features/splash/presentation/pages/splash_screen.dart';
 
 void main() {
@@ -14,8 +17,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<LanguageSelectionViewModel>(
-      create: (context) => LanguageSelectionViewModel()..initializeLanguage(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<LanguageSelectionViewModel>(
+          create: (context) => LanguageSelectionViewModel()..initializeLanguage(),
+        ),
+        ChangeNotifierProvider<HomeViewModel>(
+          create: (context) => HomeViewModel(),
+        ),
+        ChangeNotifierProvider<PracticeViewModel>(
+          create: (context) => PracticeViewModel(),
+        ),
+        ChangeNotifierProvider<AddSignLanguageViewModel>(
+          create: (context) => AddSignLanguageViewModel(),
+        ),
+      ],
       child: Consumer<LanguageSelectionViewModel>(
         builder: (context, languageViewModel, child) {
           return MaterialApp(

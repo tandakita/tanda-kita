@@ -88,7 +88,7 @@ class LanguageSelectionScreen extends StatelessWidget {
                     margin: const EdgeInsets.only(bottom: 40),
                     child: ElevatedButton(
                       onPressed: viewModel.isLoading ? null : () {
-                        Navigator.push(
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
                             builder: (context) => const PermissionScreen(),
