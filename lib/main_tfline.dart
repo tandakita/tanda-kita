@@ -71,7 +71,7 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
         _status = 'Loading model...';
       });
 
-      _interpreter = await Interpreter.fromAsset('model_unquant.tflite');
+      _interpreter = await Interpreter.fromAsset('model_quant.tflite');
       
       setState(() {
         _isModelLoaded = true;

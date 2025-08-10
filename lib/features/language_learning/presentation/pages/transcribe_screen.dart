@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:speech_to_text/speech_to_text.dart' as stt;
-import 'package:flutter_tts/flutter_tts.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:tandakita/core/widgets/tts_button.dart';
+import 'package:tandakita/features/language_learning/presentation/viewmodels/transcribe_viewmodel.dart';
 
 class TranscribeScreen extends StatefulWidget {
   const TranscribeScreen({Key? key}) : super(key: key);
@@ -12,106 +11,19 @@ class TranscribeScreen extends StatefulWidget {
 }
 
 class _TranscribeScreenState extends State<TranscribeScreen> {
-  late stt.SpeechToText _speech;
-  late FlutterTts _flutterTts;
-  bool _isListening = false;
-  bool _isSpeaking = false;
-  String _transcribedText = '';
-
   @override
   void initState() {
     super.initState();
-    _speech = stt.SpeechToText();
-    _flutterTts = FlutterTts();
-    _initializeTts();
-  }
-
-  void _initializeTts() async {
-    await _flutterTts.setLanguage("id-ID"); // Indonesian
-    await _flutterTts.setSpeechRate(0.5);
-    await _flutterTts.setVolume(1.0);
-    await _flutterTts.setPitch(1.0);
-
-    _flutterTts.setStartHandler(() {
-      setState(() {
-        _isSpeaking = true;
-      });
+    // Initialize the viewmodel after the widget is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<TranscribeViewModel>().initialize();
     });
-
-    _flutterTts.setCompletionHandler(() {
-      setState(() {
-        _isSpeaking = false;
-      });
-    });
-
-    _flutterTts.setErrorHandler((msg) {
-      setState(() {
-        _isSpeaking = false;
-      });
-    });
-  }
-
-  void _startListening() async {
-    bool available = await _speech.initialize();
-    if (available) {
-      setState(() => _isListening = true);
-      _speech.listen(
-        onResult: (result) {
-          setState(() {
-            _transcribedText = result.recognizedWords;
-          });
-        },
-      );
-    }
-  }
-
-  void _stopListening() async {
-    await _speech.stop();
-    setState(() => _isListening = false);
-  }
-
-  void _toggleRecording() {
-    if (_isListening) {
-      _stopListening();
-    } else {
-      _startListening();
-    }
-  }
-
-  void _clearText() {
-    setState(() {
-      _transcribedText = '';
-    });
-  }
-
-  void _speakText() async {
-    if (_transcribedText.isNotEmpty) {
-      await _flutterTts.speak(_transcribedText);
-    }
-  }
-
-  void _stopSpeaking() async {
-    await _flutterTts.stop();
-  }
-
-  void _toggleSpeaking() {
-    if (_isSpeaking) {
-      _stopSpeaking();
-    } else {
-      _speakText();
-    }
-  }
-
-  @override
-  void dispose() {
-    _flutterTts.stop();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -132,62 +44,168 @@ class _TranscribeScreenState extends State<TranscribeScreen> {
             ),
           ],
         ),
-        actions: [
-          TtsButton(text: _transcribedText)
-        ],
       ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: _transcribedText.isEmpty
-                    ? Text(
-                        l10n.clickRecordToStart,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey[700],
-                        ),
-                        textAlign: TextAlign.center,
-                      )
-                    : SingleChildScrollView(
-                        child: Text(
-                          _transcribedText,
-                          style: const TextStyle(fontSize: 18),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+      body: Consumer<TranscribeViewModel>(
+        builder: (context, viewModel, child) {
+          // Show loading indicator during initialization
+          if (viewModel.isInitializing) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          // Show error state
+          if (viewModel.hasError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: 64,
+                    color: Colors.red[400],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    viewModel.errorMessage,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.red[600],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () => viewModel.initialize(),
+                    child: Text(l10n.tryAgain),
+                  ),
+                ],
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 24.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                IconButtonWidget(
-                  iconData: Icons.delete,
-                  label: l10n.delete,
-                  onTap: _clearText,
+            );
+          }
+
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Language indicator
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.green[100],
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.green[300]!),
                 ),
-                IconButtonWidget(
-                  iconData: _isSpeaking ? Icons.stop : Icons.volume_up,
-                  label: _isSpeaking ? l10n.stop : l10n.playAudio,
-                  isEnabled: _transcribedText.isNotEmpty,
-                  onTap: _toggleSpeaking,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('🇮🇩', style: TextStyle(fontSize: 16)),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Bahasa Indonesia',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.green[700],
+                      ),
+                    ),
+                  ],
                 ),
-                IconButtonWidget(
-                  iconData: _isListening ? Icons.stop : Icons.mic,
-                  label: _isListening ? l10n.stop : l10n.record,
-                  isPrimary: true,
-                  onTap: _toggleRecording,
+              ),
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (viewModel.isListening)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.red[50],
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: Colors.red[200]!),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: Colors.red,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Listening continuously...',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.red[700],
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        Expanded(
+                          child: Center(
+                            child: viewModel.transcribedText.isEmpty
+                                ? Text(
+                                    viewModel.isListening ? 'Speak now in Indonesian...' : l10n.clickRecordToStart,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.grey[700],
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  )
+                                : SingleChildScrollView(
+                                    child: Text(
+                                      viewModel.transcribedText,
+                                      style: const TextStyle(fontSize: 18),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            ),
-          ),
-        ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 24.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    IconButtonWidget(
+                      iconData: Icons.delete,
+                      label: l10n.delete,
+                      isEnabled: viewModel.hasText,
+                      onTap: () => viewModel.stopAndClearText(),
+                    ),
+                    IconButtonWidget(
+                      iconData: viewModel.isSpeaking ? Icons.stop : Icons.volume_up,
+                      label: viewModel.isSpeaking ? l10n.stop : l10n.playAudio,
+                      isEnabled: viewModel.canSpeak,
+                      onTap: () => viewModel.toggleSpeaking(),
+                    ),
+                    IconButtonWidget(
+                      iconData: viewModel.isListening ? Icons.stop : Icons.mic,
+                      label: viewModel.isListening ? l10n.stop : l10n.record,
+                      isEnabled: viewModel.canRecord,
+                      isPrimary: true,
+                      onTap: () => viewModel.toggleRecording(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -220,9 +238,7 @@ class IconButtonWidget extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: isPrimary 
-                ? (isEnabled ? Colors.red : Colors.grey[400])
-                : (isEnabled ? Colors.blue : Colors.grey[400]),
+              color: isPrimary ? (isEnabled ? Colors.red : Colors.grey[400]) : (isEnabled ? Colors.blue : Colors.grey[400]),
               borderRadius: BorderRadius.circular(30),
             ),
             child: Icon(

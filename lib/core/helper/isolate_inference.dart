@@ -14,7 +14,8 @@ class IsolateInference {
   SendPort get sendPort => _sendPort;
 
   Future<void> start() async {
-    _isolate = await Isolate.spawn<SendPort>(entryPoint, _receivePort.sendPort, debugName: _debugName);
+    _isolate = await Isolate.spawn<SendPort>(entryPoint, _receivePort.sendPort,
+        debugName: _debugName);
     _sendPort = await _receivePort.first;
   }
 
@@ -35,12 +36,26 @@ class IsolateInference {
         img = isolateModel.image;
       }
 
-      // resize original image to match model shape.
+      // Center-crop to square before resize to reduce aspect ratio distortion
+      final minSide = img!.width < img.height ? img.width : img.height;
+      final cropX = ((img.width - minSide) / 2).round();
+      final cropY = ((img.height - minSide) / 2).round();
+      final square = image_lib.copyCrop(img,
+          x: cropX, y: cropY, width: minSide, height: minSide);
+
+      // Resize to model input
       image_lib.Image imageInput = image_lib.copyResize(
-        img!,
+        square,
         width: isolateModel.inputShape[1],
         height: isolateModel.inputShape[2],
       );
+
+      // // resize original image to match model shape.
+      // image_lib.Image imageInput = image_lib.copyResize(
+      //   img!,
+      //   width: isolateModel.inputShape[1],
+      //   height: isolateModel.inputShape[2],
+      // );
 
       if (Platform.isAndroid && isolateModel.isCameraFrame()) {
         imageInput = image_lib.copyRotate(imageInput, angle: 90);
@@ -51,8 +66,12 @@ class IsolateInference {
         (y) => List.generate(
           imageInput.width,
           (x) {
-            final pixel = imageInput.getPixel(x, y);
-            return [pixel.r, pixel.g, pixel.b];
+            final p = imageInput.getPixel(x, y);
+            if (isolateModel.isInputFloat) {
+              return [p.r / 255.0, p.g / 255.0, p.b / 255.0];
+            } else {
+              return [p.r, p.g, p.b];
+            }
           },
         ),
       );
@@ -62,7 +81,8 @@ class IsolateInference {
       // Set tensor output [1, 1001]
       final output = [List<double>.filled(isolateModel.outputShape[1], 0)];
       // // Run inference
-      Interpreter interpreter = Interpreter.fromAddress(isolateModel.interpreterAddress);
+      Interpreter interpreter =
+          Interpreter.fromAddress(isolateModel.interpreterAddress);
       interpreter.run(input, output);
       // Get first output tensor
       final result = output.first;
@@ -87,9 +107,11 @@ class InferenceModel {
   List<String> labels;
   List<int> inputShape;
   List<int> outputShape;
+  final bool isInputFloat;
   late SendPort responsePort;
 
-  InferenceModel(this.cameraImage, this.image, this.interpreterAddress, this.labels, this.inputShape, this.outputShape);
+  InferenceModel(this.cameraImage, this.image, this.interpreterAddress,
+      this.labels, this.inputShape, this.outputShape, this.isInputFloat);
 
   // check if it is camera frame or still image
   bool isCameraFrame() {

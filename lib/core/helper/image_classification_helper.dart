@@ -68,12 +68,18 @@ class ImageClassificationHelper {
   // Load labels from assets
   Future<void> _loadLabels() async {
     final labelTxt = await rootBundle.loadString(labelsPath);
-    labels = labelTxt.split('\n');
+    final lines = labelTxt
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    // Strip leading index so multi-word labels remain intact
+    labels = lines.map((l) => l.replaceFirst(RegExp(r'^\d+\s+'), '')).toList();
   }
 
   Future<void> initHelper() async {
-    _loadLabels();
-    _loadModel();
+    await _loadLabels();
+    await _loadModel();
     isolateInference = IsolateInference();
     await isolateInference.start();
   }
@@ -90,15 +96,19 @@ class ImageClassificationHelper {
   // inference camera frame
   Future<Map<String, double>> inferenceCameraFrame(
       CameraImage cameraImage) async {
+    final isFloatInput =
+        inputTensor.type == TfLiteType.kTfLiteFloat32; // normalize if true
     var isolateModel = InferenceModel(cameraImage, null, interpreter.address,
-        labels, inputTensor.shape, outputTensor.shape);
+        labels, inputTensor.shape, outputTensor.shape, isFloatInput);
     return _inference(isolateModel);
   }
 
   // inference still image
   Future<Map<String, double>> inferenceImage(Image image) async {
+    final isFloatInput =
+        inputTensor.type == TfLiteType.kTfLiteFloat32; // normalize if true
     var isolateModel = InferenceModel(null, image, interpreter.address, labels,
-        inputTensor.shape, outputTensor.shape);
+        inputTensor.shape, outputTensor.shape, isFloatInput);
     return _inference(isolateModel);
   }
 

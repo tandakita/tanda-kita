@@ -6,6 +6,7 @@ import 'package:tandakita/features/language_learning/presentation/viewmodels/lan
 import 'package:tandakita/features/language_learning/presentation/viewmodels/home_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/practice_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/add_sign_language_viewmodel.dart';
+import 'package:tandakita/features/language_learning/presentation/viewmodels/transcribe_viewmodel.dart';
 import 'package:tandakita/features/splash/presentation/pages/splash_screen.dart';
 
 void main() {
@@ -30,6 +31,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<AddSignLanguageViewModel>(
           create: (context) => AddSignLanguageViewModel(),
+        ),
+        ChangeNotifierProvider<TranscribeViewModel>(
+          create: (context) => TranscribeViewModel(),
         ),
       ],
       child: Consumer<LanguageSelectionViewModel>(

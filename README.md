@@ -17,7 +17,7 @@ A real-time sign language detection app built with Flutter that uses TensorFlow 
 lib/
 ├── main.dart                 # Main app with camera and TensorFlow Lite integration
 assets/
-├── model_unquant.tflite     # Your TensorFlow Lite model
+├── model_quant.tflite     # Your TensorFlow Lite model
 ├── labels.txt               # Label file (A-Z letters)
 └── README.md                # Asset directory information
 ```
@@ -57,7 +57,7 @@ assets/
 ## Model Information
 
 ### Current Model Details
-- **File**: `model_unquant.tflite`
+- **File**: `model_quant.tflite`
 - **Type**: Image classification model
 - **Classes**: 26 (A-Z letters)
 - **Input**: Camera feed (processed to model requirements)
