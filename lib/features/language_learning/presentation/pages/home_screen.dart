@@ -3,6 +3,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:camera/camera.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/practice_screen.dart';
+import 'package:tandakita/features/language_learning/presentation/pages/sign_language_interpreter_screen.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/transcribe_screen.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/home_viewmodel.dart';
 
@@ -26,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -34,10 +35,20 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                Icon(
-                  Icons.account_circle,
-                  size: 30,
-                  color: Colors.black,
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SignLanguageInterpreterScreen(),
+                      ),
+                    );
+                  },
+                  child: Icon(
+                    Icons.account_circle,
+                    size: 30,
+                    color: Colors.black,
+                  ),
                 ),
               ],
             ),
@@ -71,9 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Stack(
                               children: [
                                 // Camera preview or placeholder - maintaining original sizing
-                                homeViewModel.isCameraInitialized && 
-                                       homeViewModel.cameraController != null && 
-                                       homeViewModel.showCamera
+                                homeViewModel.isCameraInitialized && homeViewModel.cameraController != null && homeViewModel.showCamera
                                     ? ClipRect(
                                         child: OverflowBox(
                                           alignment: Alignment.center,
@@ -100,25 +109,21 @@ class _HomeScreenState extends State<HomeScreen> {
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
                                               Icon(
-                                                homeViewModel.isCameraInitialized 
-                                                    ? Icons.person 
-                                                    : Icons.camera_alt,
+                                                homeViewModel.isCameraInitialized ? Icons.person : Icons.camera_alt,
                                                 size: 80,
-                                                color: homeViewModel.isCameraInitialized 
-                                                    ? Colors.blue.shade300 
-                                                    : Colors.grey,
+                                                color: homeViewModel.isCameraInitialized ? Colors.blue.shade300 : Colors.grey,
                                               ),
                                               const SizedBox(height: 16),
                                               Text(
-                                                homeViewModel.isCameraInitialized 
+                                                homeViewModel.isCameraInitialized
                                                     ? l10n.clickPlayToRecord
-                                                    : homeViewModel.statusMessage.isNotEmpty 
+                                                    : homeViewModel.statusMessage.isNotEmpty
                                                         ? homeViewModel.statusMessage
                                                         : homeViewModel.errorMessage,
                                                 style: TextStyle(
                                                   fontSize: 16,
-                                                  color: homeViewModel.isCameraInitialized 
-                                                      ? Colors.blue.shade600 
+                                                  color: homeViewModel.isCameraInitialized
+                                                      ? Colors.blue.shade600
                                                       : homeViewModel.state == HomeState.error
                                                           ? Colors.red
                                                           : Colors.grey,
@@ -146,9 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           size: 24,
                                         ),
                                         onPressed: () => homeViewModel.switchCamera(),
-                                        tooltip: homeViewModel.currentCameraIndex == 0 
-                                            ? 'Switch to Back Camera' 
-                                            : 'Switch to Front Camera',
+                                        tooltip: homeViewModel.currentCameraIndex == 0 ? 'Switch to Back Camera' : 'Switch to Front Camera',
                                       ),
                                     ),
                                   ),
@@ -221,12 +224,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     : 'No words detected yet (95%+ confidence required)',
                                 style: TextStyle(
                                   fontSize: 16,
-                                  color: homeViewModel.accumulatedSentence.isNotEmpty
-                                      ? Colors.blue.shade800
-                                      : Colors.grey.shade500,
-                                  fontStyle: homeViewModel.accumulatedSentence.isEmpty
-                                      ? FontStyle.italic
-                                      : FontStyle.normal,
+                                  color: homeViewModel.accumulatedSentence.isNotEmpty ? Colors.blue.shade800 : Colors.grey.shade500,
+                                  fontStyle: homeViewModel.accumulatedSentence.isEmpty ? FontStyle.italic : FontStyle.normal,
                                 ),
                               ),
                               if (homeViewModel.pendingWord.isNotEmpty) ...[
@@ -301,10 +300,7 @@ class _HomeScreenState extends State<HomeScreen> {
               MaterialPageRoute(builder: (context) => const TranscribeScreen()),
             );
           } else if (index == 2) {
-            Navigator.push(
-              context, 
-              MaterialPageRoute(builder: (context) => const PracticeScreen())
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const PracticeScreen()));
           }
         },
       ),

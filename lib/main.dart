@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +10,10 @@ import 'package:tandakita/features/language_learning/presentation/viewmodels/add
 import 'package:tandakita/features/language_learning/presentation/viewmodels/transcribe_viewmodel.dart';
 import 'package:tandakita/features/splash/presentation/pages/splash_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Load environment variables
+  await dotenv.load(fileName: ".env");
   runApp(const MyApp());
 }
 
