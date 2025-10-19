@@ -26,9 +26,10 @@ class GeminiService {
       // Define the prompt for interpreting sign language
       final prompt = '''
         Act as an Indonesia sign language interpreter. Analyze this image and interpret the sign language gesture shown.
+        You can only respond with the interpreted meaning in Indonesian language, also can interpreted single character of ASL.
         Provide a clear and concise/brief as possible interpretation of the meaning.
-        If you're not confident about the interpretation, please indicate that.
         Please respond in Indonesian language, and keep the output that only words without any additional explanation.
+        If you're not confident about the interpretation, please respond with empty string.
       ''';
 
       // Create the content list, specifying the MIME type for the image
@@ -37,7 +38,7 @@ class GeminiService {
         Content.data('image/jpeg', imageBytes),
       ]);
 
-      return response.text ?? 'No interpretation available';
+      return response.text ?? '';
     } catch (e) {
       throw Exception('Failed to interpret sign language: $e');
     }

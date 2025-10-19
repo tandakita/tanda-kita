@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 
@@ -20,12 +21,8 @@ class CameraView extends StatefulWidget {
 class _CameraViewState extends State<CameraView> {
   CameraController? _controller;
   bool _isCameraInitialized = false;
-  bool _isStreaming = false;
-  DateTime _lastProcessedTime = DateTime.now();
-  List<double>? _previousLuminances;
-  static const double _motionThreshold =
-      20.0; // Adjust this value based on testing
-  static const Duration _minProcessingInterval = Duration(seconds: 3);
+  Timer? _captureTimer;
+  static const Duration _captureInterval = Duration(seconds: 5);
 
   @override
   void initState() {
@@ -38,42 +35,47 @@ class _CameraViewState extends State<CameraView> {
     super.didUpdateWidget(oldWidget);
     if (widget.isInterpreting != oldWidget.isInterpreting) {
       if (widget.isInterpreting) {
-        _startInterpreting();
+        _startCapturing();
       } else {
-        _stopInterpreting();
+        _stopCapturing();
       }
     }
   }
 
-  Future<void> _startInterpreting() async {
+  void _startCapturing() {
     if (_controller == null || !_controller!.value.isInitialized) {
       debugPrint('Camera controller not initialized');
       return;
     }
 
-    if (_isStreaming) {
-      debugPrint('Image stream already running');
+    if (_captureTimer != null && _captureTimer!.isActive) {
+      debugPrint('Capture timer already running');
       return;
     }
 
-    try {
-      await _controller!.startImageStream(_processImageStream);
-      _isStreaming = true;
-    } catch (e) {
-      debugPrint('Error starting image stream: $e');
-    }
+    // Capture immediately when starting
+    _captureImage();
+
+    // Then capture every 5 seconds
+    _captureTimer = Timer.periodic(_captureInterval, (timer) {
+      _captureImage();
+    });
   }
 
-  Future<void> _stopInterpreting() async {
-    if (_controller == null || !_controller!.value.isInitialized) return;
+  void _stopCapturing() {
+    _captureTimer?.cancel();
+    _captureTimer = null;
+  }
 
-    if (!_isStreaming) return;
+  Future<void> _captureImage() async {
+    if (_controller == null || !_controller!.value.isInitialized) return;
+    if (widget.isProcessing) return;
 
     try {
-      await _controller!.stopImageStream();
-      _isStreaming = false;
+      final xFile = await _controller!.takePicture();
+      widget.onImageCaptured(xFile);
     } catch (e) {
-      debugPrint('Error stopping image stream: $e');
+      debugPrint('Error capturing image: $e');
     }
   }
 
@@ -88,7 +90,6 @@ class _CameraViewState extends State<CameraView> {
       cameras[1],
       ResolutionPreset.medium,
       enableAudio: false,
-      imageFormatGroup: ImageFormatGroup.yuv420,
     );
 
     try {
@@ -98,7 +99,7 @@ class _CameraViewState extends State<CameraView> {
           _isCameraInitialized = true;
         });
         if (widget.isInterpreting) {
-          await _startInterpreting();
+          _startCapturing();
         }
       }
     } catch (e) {
@@ -106,73 +107,9 @@ class _CameraViewState extends State<CameraView> {
     }
   }
 
-  bool _shouldProcessFrame() {
-    final now = DateTime.now();
-    return now.difference(_lastProcessedTime) > _minProcessingInterval;
-  }
-
-  double _calculateAverageLuminance(CameraImage image) {
-    if (image.planes.isEmpty) return 0;
-
-    final luminances =
-        List<double>.filled((image.width * image.height / 64).round(), 0);
-    var idx = 0;
-
-    // Sample every 8th pixel for performance
-    for (var y = 0; y < image.height; y += 8) {
-      for (var x = 0; x < image.width; x += 8) {
-        final pixel = image.planes[0].bytes[y * image.width + x];
-        luminances[idx++] = pixel.toDouble();
-      }
-    }
-    return luminances.reduce((a, b) => a + b) / luminances.length;
-  }
-
-  bool _hasSignificantMotion(List<double> currentLuminances) {
-    if (_previousLuminances == null) {
-      _previousLuminances = currentLuminances;
-      return true;
-    }
-
-    var totalDifference = 0.0;
-    for (var i = 0; i < currentLuminances.length; i++) {
-      totalDifference += (currentLuminances[i] - _previousLuminances![i]).abs();
-    }
-
-    final averageDifference = totalDifference / currentLuminances.length;
-    _previousLuminances = currentLuminances;
-
-    return averageDifference > _motionThreshold;
-  }
-
-  Future<void> _processImageStream(CameraImage image) async {
-    if (widget.isProcessing || !_shouldProcessFrame()) return;
-
-    final luminances =
-        List<double>.filled((image.width * image.height / 64).round(), 0);
-    var idx = 0;
-
-    for (var y = 0; y < image.height; y += 8) {
-      for (var x = 0; x < image.width; x += 8) {
-        final pixel = image.planes[0].bytes[y * image.width + x];
-        luminances[idx++] = pixel.toDouble();
-      }
-    }
-
-    if (_hasSignificantMotion(luminances)) {
-      await _controller?.stopImageStream();
-      final xFile = await _controller?.takePicture();
-      if (xFile != null) {
-        _lastProcessedTime = DateTime.now();
-        widget.onImageCaptured(xFile);
-      }
-      await _controller?.startImageStream(_processImageStream);
-    }
-  }
-
   @override
   void dispose() {
-    _stopInterpreting();
+    _stopCapturing();
     _controller?.dispose();
     super.dispose();
   }
