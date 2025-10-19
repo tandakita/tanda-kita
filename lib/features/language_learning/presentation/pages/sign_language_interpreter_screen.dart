@@ -8,16 +8,18 @@ class SignLanguageInterpreterScreen extends StatefulWidget {
   const SignLanguageInterpreterScreen({super.key});
 
   @override
-  State<SignLanguageInterpreterScreen> createState() => _SignLanguageInterpreterScreenState();
+  State<SignLanguageInterpreterScreen> createState() =>
+      _SignLanguageInterpreterScreenState();
 }
 
-class _SignLanguageInterpreterScreenState extends State<SignLanguageInterpreterScreen> {
+class _SignLanguageInterpreterScreenState
+    extends State<SignLanguageInterpreterScreen> {
   final GeminiService _geminiService = GeminiService();
   final List<String> _interpretationHistory = [];
+  String _candidateInterpretation = '';
+  String _overallResult = '';
   bool _isProcessing = false;
   bool _isInterpreting = false;
-  String _summary = '';
-  bool _isGeneratingSummary = false;
 
   Future<void> processImage(XFile image) async {
     if (_isProcessing) return;
@@ -30,7 +32,14 @@ class _SignLanguageInterpreterScreenState extends State<SignLanguageInterpreterS
       final result = await _geminiService.interpretSignLanguage(image);
       setState(() {
         if (result.isNotEmpty) {
-          _interpretationHistory.insert(0, result);
+          // Add the candidate to history
+          _interpretationHistory.add(result);
+
+          // Update overall result by joining all history
+          _overallResult = _interpretationHistory.join(' ');
+
+          // Set the candidate as the latest result
+          _candidateInterpretation = result;
         }
       });
     } catch (e) {
@@ -48,56 +57,16 @@ class _SignLanguageInterpreterScreenState extends State<SignLanguageInterpreterS
   Future<void> _generateSummary() async {
     if (_interpretationHistory.isEmpty) return;
 
-    setState(() {
-      _isGeneratingSummary = true;
-    });
-
     try {
-      final summary = await _geminiService.generateSummary(_interpretationHistory);
-      setState(() {
-        _summary = summary;
-      });
-      // _showSummaryDialog();
+      final summary =
+          await _geminiService.generateSummary(_interpretationHistory);
+      debugPrint('Summary generated: $summary');
     } catch (e) {
       debugPrint('Error generating summary: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Error generating summary')),
       );
-    } finally {
-      setState(() {
-        _isGeneratingSummary = false;
-      });
     }
-  }
-
-  void _showSummaryDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.summarize, color: Colors.blue[600]),
-            const SizedBox(width: 8),
-            const Text('Conversation Summary'),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Text(
-            _summary,
-            style: const TextStyle(fontSize: 16, height: 1.5),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-    );
   }
 
   void _toggleInterpreting() {
@@ -105,9 +74,9 @@ class _SignLanguageInterpreterScreenState extends State<SignLanguageInterpreterS
       _isInterpreting = !_isInterpreting;
       if (_isInterpreting) {
         _interpretationHistory.clear();
-        _summary = '';
-      }
-      else if (_interpretationHistory.isNotEmpty) {
+        _overallResult = '';
+        _candidateInterpretation = '';
+      } else if (_interpretationHistory.isNotEmpty) {
         _generateSummary();
       }
     });
@@ -147,7 +116,8 @@ class _SignLanguageInterpreterScreenState extends State<SignLanguageInterpreterS
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(24)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.grey.withOpacity(0.1),
@@ -157,7 +127,8 @@ class _SignLanguageInterpreterScreenState extends State<SignLanguageInterpreterS
                   ],
                 ),
                 child: InterpretationResult(
-                  interpretationHistory: _interpretationHistory,
+                  overallResult: _overallResult,
+                  candidateInterpretation: _candidateInterpretation,
                   isProcessing: _isProcessing,
                 ),
               ),
