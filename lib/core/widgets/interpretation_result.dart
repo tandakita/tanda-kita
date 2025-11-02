@@ -20,20 +20,21 @@ class InterpretationResult extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: overallResult.isEmpty
-                ? Center(
-                    child: Text(
-                      'No translations yet',
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 16,
-                      ),
-                    ),
-                  )
-                : ListView(
-                    children: [
-                      // Overall Result Card
-                      _buildResultCard(
+            child: ListView(
+              children: [
+                overallResult.isEmpty
+                    ? Center(
+                        child: Text(
+                          'No translations yet',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 16,
+                          ),
+                        ),
+                      )
+                    :
+                    // Overall Result Card
+                    _buildResultCard(
                         context: context,
                         title: 'Overall Result',
                         content: overallResult,
@@ -41,28 +42,28 @@ class InterpretationResult extends StatelessWidget {
                         backgroundColor: Colors.blue[50]!,
                         iconColor: Colors.blue[600]!,
                       ),
-                      const SizedBox(height: 12),
-                      // Candidate Interpretation Card
-                      isProcessing
-                          ? Center(
-                              child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.blue[600]!,
-                                ),
-                              ),
-                            )
-                          : candidateInterpretation.isNotEmpty
-                              ? _buildResultCard(
-                                  context: context,
-                                  title: 'Latest Detection',
-                                  content: candidateInterpretation,
-                                  icon: Icons.new_label,
-                                  backgroundColor: Colors.green[50]!,
-                                  iconColor: Colors.green[600]!,
-                                )
-                              : SizedBox.shrink(),
-                    ],
-                  ),
+                const SizedBox(height: 12),
+                // Candidate Interpretation Card
+                isProcessing
+                    ? Center(
+                        child: CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.blue[600]!,
+                          ),
+                        ),
+                      )
+                    : candidateInterpretation.isNotEmpty
+                        ? _buildResultCard(
+                            context: context,
+                            title: 'Latest Detection',
+                            content: candidateInterpretation,
+                            icon: Icons.new_label,
+                            backgroundColor: Colors.green[50]!,
+                            iconColor: Colors.green[600]!,
+                          )
+                        : SizedBox.shrink(),
+              ],
+            ),
           ),
         ],
       ),

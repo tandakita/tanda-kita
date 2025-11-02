@@ -48,8 +48,6 @@ dependencies:
   get_it: ^8.2.0
   provider: ^6.0.5
   image_picker: ^1.2.0
-  # MLKit dependencies for sign language detection
-  google_mlkit_pose_detection: ^0.14.0
   google_generative_ai: ^0.4.7
   permission_handler: ^12.0.1
   path_provider: ^2.1.2

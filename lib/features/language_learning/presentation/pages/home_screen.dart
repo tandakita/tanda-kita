@@ -3,9 +3,9 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:camera/camera.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/practice_screen.dart';
-import 'package:tandakita/features/language_learning/presentation/pages/sign_language_interpreter_screen.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/transcribe_screen.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/home_viewmodel.dart';
+import 'package:tandakita/core/widgets/interpretation_result.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -37,12 +37,13 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 InkWell(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const SignLanguageInterpreterScreen(),
-                      ),
-                    );
+                    // Navigator.push(
+                    //   context,
+                    //   MaterialPageRoute(
+                    //     builder: (context) =>
+                    //         const SignLanguageInterpreterScreen(),
+                    //   ),
+                    // );
                   },
                   child: Icon(
                     Icons.account_circle,
@@ -55,225 +56,152 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: Consumer<HomeViewModel>(
-        builder: (context, homeViewModel, child) {
-          return ListView(
-            shrinkWrap: true,
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const SizedBox(height: 20),
-                  Container(
-                    height: 500,
+      body: Container(
+        color: Colors.grey[100],
+        child: Consumer<HomeViewModel>(
+          builder: (context, homeViewModel, child) {
+            return Column(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Padding(
                     padding: const EdgeInsets.all(16.0),
-                    margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12.0),
-                      color: Colors.grey[200],
-                    ),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          flex: 3,
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: Stack(
-                              children: [
-                                // Camera preview or placeholder - maintaining original sizing
-                                homeViewModel.isCameraInitialized && homeViewModel.cameraController != null && homeViewModel.showCamera
-                                    ? ClipRect(
-                                        child: OverflowBox(
-                                          alignment: Alignment.center,
-                                          child: FittedBox(
-                                            fit: BoxFit.fitWidth,
-                                            child: Container(
-                                              width: 350,
-                                              height: 460,
-                                              child: Column(
-                                                children: [
-                                                  Expanded(
-                                                    child: CameraPreview(homeViewModel.cameraController!),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      )
-                                    : Container(
-                                        color: Colors.grey.shade100,
-                                        child: Center(
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                homeViewModel.isCameraInitialized ? Icons.person : Icons.camera_alt,
-                                                size: 80,
-                                                color: homeViewModel.isCameraInitialized ? Colors.blue.shade300 : Colors.grey,
-                                              ),
-                                              const SizedBox(height: 16),
-                                              Text(
-                                                homeViewModel.isCameraInitialized
-                                                    ? l10n.clickPlayToRecord
-                                                    : homeViewModel.statusMessage.isNotEmpty
-                                                        ? homeViewModel.statusMessage
-                                                        : homeViewModel.errorMessage,
-                                                style: TextStyle(
-                                                  fontSize: 16,
-                                                  color: homeViewModel.isCameraInitialized
-                                                      ? Colors.blue.shade600
-                                                      : homeViewModel.state == HomeState.error
-                                                          ? Colors.red
-                                                          : Colors.grey,
-                                                ),
-                                                textAlign: TextAlign.center,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                // Camera switch button - always visible when camera is initialized
-                                if (homeViewModel.isCameraInitialized)
-                                  Positioned(
-                                    top: 10,
-                                    right: 10,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withOpacity(0.7),
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      child: IconButton(
-                                        icon: const Icon(
-                                          Icons.flip_camera_ios,
-                                          color: Colors.white,
-                                          size: 24,
-                                        ),
-                                        onPressed: () => homeViewModel.switchCamera(),
-                                        tooltip: homeViewModel.currentCameraIndex == 0 ? 'Switch to Back Camera' : 'Switch to Front Camera',
-                                      ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Stack(
+                        children: [
+                          // Camera preview
+                          if (homeViewModel.isCameraInitialized &&
+                              homeViewModel.cameraController != null)
+                            SizedBox(
+                              width: double.infinity,
+                              height: double.infinity,
+                              child: CameraPreview(
+                                  homeViewModel.cameraController!),
+                            )
+                          else
+                            Container(
+                              color: Colors.grey[300],
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.camera_alt,
+                                      size: 80,
+                                      color: Colors.grey[600],
                                     ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Accumulated sentence display
-                        Container(
-                          width: double.infinity,
-                          constraints: const BoxConstraints(minHeight: 100),
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.shade50,
-                            borderRadius: BorderRadius.circular(15),
-                            border: Border.all(
-                              color: Colors.blue.shade300,
-                              width: 2,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'Accumulated Sentence',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.blue.shade700,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  if (homeViewModel.accumulatedSentence.isNotEmpty)
-                                    GestureDetector(
-                                      onTap: () => homeViewModel.clearSentence(),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: Colors.red.shade100,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          'Clear',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.red.shade700,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      homeViewModel.statusMessage.isNotEmpty
+                                          ? homeViewModel.statusMessage
+                                          : homeViewModel
+                                                  .errorMessage.isNotEmpty
+                                              ? homeViewModel.errorMessage
+                                              : 'Initializing camera...',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: homeViewModel.state ==
+                                                HomeState.error
+                                            ? Colors.red
+                                            : Colors.grey[600],
                                       ),
+                                      textAlign: TextAlign.center,
                                     ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                homeViewModel.accumulatedSentence.isNotEmpty
-                                    ? homeViewModel.accumulatedSentence
-                                    : 'No words detected yet (95%+ confidence required)',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: homeViewModel.accumulatedSentence.isNotEmpty ? Colors.blue.shade800 : Colors.grey.shade500,
-                                  fontStyle: homeViewModel.accumulatedSentence.isEmpty ? FontStyle.italic : FontStyle.normal,
+                                  ],
                                 ),
                               ),
-                              if (homeViewModel.pendingWord.isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.orange.shade100,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    'Pending: "${homeViewModel.pendingWord}" (${(homeViewModel.pendingConfidence * 100).toStringAsFixed(1)}%)',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.orange.shade700,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
+                            ),
+                          // Camera switch button
+                          if (homeViewModel.isCameraInitialized)
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.7),
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Container(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: (homeViewModel.isReady || homeViewModel.showCamera) ? homeViewModel.toggleCamera : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: homeViewModel.showCamera ? Colors.red : Colors.black,
-                          minimumSize: const Size(200, 50),
-                          disabledBackgroundColor: Colors.grey,
-                        ),
-                        child: Text(
-                          homeViewModel.showCamera ? l10n.stop : l10n.play,
-                          style: const TextStyle(color: Colors.white),
-                        ),
+                                child: IconButton(
+                                  icon: const Icon(
+                                    Icons.flip_camera_ios,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                  onPressed: () => homeViewModel.switchCamera(),
+                                  tooltip: homeViewModel.currentCameraIndex == 0
+                                      ? 'Switch to Back Camera'
+                                      : 'Switch to Front Camera',
+                                ),
+                              ),
+                            ),
+                          // Overlay when not interpreting
+                          if (!homeViewModel.isInterpreting)
+                            Container(
+                              color: Colors.black54,
+                              child: const Center(
+                                child: Text(
+                                  'Press start to begin interpretation',
+                                  style: TextStyle(
+                                      color: Colors.white, fontSize: 16),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
-                ],
+                ),
+                Expanded(
+                  flex: 1,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius:
+                          const BorderRadius.vertical(top: Radius.circular(24)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          spreadRadius: 1,
+                          blurRadius: 10,
+                        ),
+                      ],
+                    ),
+                    child: InterpretationResult(
+                      overallResult: homeViewModel.overallResult,
+                      candidateInterpretation:
+                          homeViewModel.candidateInterpretation,
+                      isProcessing: homeViewModel.isProcessing,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+      floatingActionButton: Consumer<HomeViewModel>(
+        builder: (context, homeViewModel, child) {
+          return FloatingActionButton.extended(
+            onPressed:
+                homeViewModel.isReady ? homeViewModel.toggleInterpreting : null,
+            icon: Icon(
+              homeViewModel.isInterpreting
+                  ? Icons.stop_circle
+                  : Icons.play_circle_fill,
+              size: 28,
+            ),
+            label: Text(
+              homeViewModel.isInterpreting ? 'Stop' : 'Start',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
-            ],
+            ),
+            backgroundColor: homeViewModel.isInterpreting
+                ? Colors.red[400]
+                : Colors.blue[600],
+            elevation: 4,
           );
         },
       ),
@@ -300,7 +228,10 @@ class _HomeScreenState extends State<HomeScreen> {
               MaterialPageRoute(builder: (context) => const TranscribeScreen()),
             );
           } else if (index == 2) {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const PracticeScreen()));
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => const PracticeScreen()));
           }
         },
       ),
