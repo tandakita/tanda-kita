@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
 import 'package:tandakita/features/authentication/presentation/pages/login_screen.dart';
+import 'package:tandakita/features/authentication/presentation/viewmodel/login_viewmodel.dart';
 
 class PermissionScreen extends StatelessWidget {
   const PermissionScreen({super.key});
@@ -48,7 +50,10 @@ class PermissionScreen extends StatelessWidget {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => LoginScreen(),
+                          builder: (_) => ChangeNotifierProvider(
+                            create: (_) => LoginViewModel(),
+                            child: LoginScreen(),
+                          ),
                         ),
                       );
                     },

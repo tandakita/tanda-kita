@@ -4,7 +4,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:tandakita/features/authentication/presentation/viewmodel/login_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/language_selection_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/home_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/practice_viewmodel.dart';
@@ -44,9 +43,6 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<TranscribeViewModel>(
           create: (context) => TranscribeViewModel(),
-        ),
-        ChangeNotifierProvider<LoginViewModel>(
-          create: (_) => LoginViewModel(),
         ),
       ],
       child: Consumer<LanguageSelectionViewModel>(

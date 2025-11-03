@@ -14,9 +14,14 @@ class ProfilePage extends StatelessWidget {
     // Jika user null, redirect ke LoginScreen
     if (user == null) {
       Future.microtask(() {
-        Navigator.push(
+        Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => LoginScreen()),
+          MaterialPageRoute(
+            builder: (_) => ChangeNotifierProvider(
+              create: (_) => LoginViewModel(),
+              child: LoginScreen(),
+            ),
+          ),
         );
       });
       return const Scaffold(
