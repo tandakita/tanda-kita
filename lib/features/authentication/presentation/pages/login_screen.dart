@@ -107,6 +107,22 @@ class LoginScreen extends StatelessWidget {
                       : const Text("Login",
                           style: TextStyle(color: Colors.white)),
                 ),
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: vm.isLoading
+                      ? null
+                      : () async {
+                          await vm.signInWithGoogle();
+                        },
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    backgroundColor: const Color(0xFF1A2E47),
+                  ),
+                  child: vm.isLoading
+                      ? const CircularProgressIndicator()
+                      : const Text("Sign in with Google",
+                          style: TextStyle(color: Colors.white)),
+                ),
                 TextButton(
                   onPressed: () {
                     Navigator.push(

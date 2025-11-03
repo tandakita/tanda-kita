@@ -1,5 +1,8 @@
+import 'dart:developer';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class LoginViewModel extends ChangeNotifier {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
@@ -17,6 +20,9 @@ class LoginViewModel extends ChangeNotifier {
   final passwordController = TextEditingController();
 
   String? errorMessage;
+  final GoogleSignIn _googleSignIn = GoogleSignIn(
+    scopes: ['email'],
+  );
 
   // ✅ Tambahkan getter user
   User? get user => _firebaseAuth.currentUser;
@@ -50,12 +56,37 @@ class LoginViewModel extends ChangeNotifier {
     }
   }
 
+  /// ✅ Sign in with Google (7.2.0 compatible)
+  Future<UserCredential?> signInWithGoogle() async {
+    try {
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) return null;
+
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      return await FirebaseAuth.instance.signInWithCredential(credential);
+    } catch (e) {
+      log("Google Sign-In Error: $e");
+      rethrow;
+    }
+  }
+
   Future<void> logout() async {
     _isLoading = true;
     notifyListeners();
 
     try {
+      // Firebase sign-out
       await _firebaseAuth.signOut();
+
+      // Jika menggunakan Google Sign-In juga
+      await _googleSignIn.signOut();
     } catch (e) {
       errorMessage = e.toString();
     } finally {
