@@ -2,10 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class LoginViewModel extends ChangeNotifier {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
+  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -16,7 +13,13 @@ class LoginViewModel extends ChangeNotifier {
   bool _rememberMe = false;
   bool get rememberMe => _rememberMe;
 
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
   String? errorMessage;
+
+  // ✅ Tambahkan getter user
+  User? get user => _firebaseAuth.currentUser;
 
   void togglePassword() {
     _obscureText = !_obscureText;
@@ -30,18 +33,17 @@ class LoginViewModel extends ChangeNotifier {
 
   Future<bool> login() async {
     _isLoading = true;
-    errorMessage = null;
     notifyListeners();
 
     try {
-      await _auth.signInWithEmailAndPassword(
+      final credential = await _firebaseAuth.signInWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
-      return true;
+      return credential.user != null; // true jika login berhasil
     } on FirebaseAuthException catch (e) {
-      errorMessage = e.message;
-      return false;
+      errorMessage = e.message ?? "Login error";
+      return false; // gagal
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -49,6 +51,16 @@ class LoginViewModel extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await _auth.signOut();
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      await _firebaseAuth.signOut();
+    } catch (e) {
+      errorMessage = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }

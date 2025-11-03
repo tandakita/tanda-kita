@@ -6,6 +6,7 @@ import 'package:tandakita/features/language_learning/presentation/pages/practice
 import 'package:tandakita/features/language_learning/presentation/pages/transcribe_screen.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/home_viewmodel.dart';
 import 'package:tandakita/core/widgets/interpretation_result.dart';
+import 'package:tandakita/features/profile/presentation/pages/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -37,13 +38,12 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 InkWell(
                   onTap: () {
-                    // Navigator.push(
-                    //   context,
-                    //   MaterialPageRoute(
-                    //     builder: (context) =>
-                    //         const SignLanguageInterpreterScreen(),
-                    //   ),
-                    // );
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ProfilePage(),
+                      ),
+                    );
                   },
                   child: Icon(
                     Icons.account_circle,
