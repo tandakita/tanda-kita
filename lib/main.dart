@@ -1,18 +1,24 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
+import 'package:tandakita/features/authentication/presentation/viewmodel/login_viewmodel.dart';
+import 'package:tandakita/features/authentication/presentation/viewmodel/register_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/language_selection_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/home_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/practice_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/add_sign_language_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/transcribe_viewmodel.dart';
 import 'package:tandakita/features/splash/presentation/pages/splash_screen.dart';
+import 'package:tandakita/firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Load environment variables
+  ///init firebase core
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await dotenv.load(fileName: ".env");
   runApp(const MyApp());
 }
@@ -25,7 +31,8 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<LanguageSelectionViewModel>(
-          create: (context) => LanguageSelectionViewModel()..initializeLanguage(),
+          create: (context) =>
+              LanguageSelectionViewModel()..initializeLanguage(),
         ),
         ChangeNotifierProvider<HomeViewModel>(
           create: (context) => HomeViewModel(),
@@ -39,13 +46,19 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<TranscribeViewModel>(
           create: (context) => TranscribeViewModel(),
         ),
+        ChangeNotifierProvider<LoginViewModel>(
+          create: (_) => LoginViewModel(),
+        ),
+        ChangeNotifierProvider<RegisterViewModel>(
+          create: (_) => RegisterViewModel(),
+        ),
       ],
       child: Consumer<LanguageSelectionViewModel>(
         builder: (context, languageViewModel, child) {
           return MaterialApp(
             title: 'TandaKita',
             debugShowCheckedModeBanner: false,
-            
+
             // Localization configuration
             localizationsDelegates: const [
               AppLocalizations.delegate,
@@ -58,10 +71,10 @@ class MyApp extends StatelessWidget {
               Locale('en'), // English
             ],
             locale: languageViewModel.currentLocale,
-            
+
             theme: ThemeData(
               appBarTheme: const AppBarTheme(
-                backgroundColor: Colors.white, 
+                backgroundColor: Colors.white,
                 titleTextStyle: TextStyle(color: Colors.black),
                 elevation: 0,
                 iconTheme: IconThemeData(color: Colors.black),
@@ -88,7 +101,7 @@ class MyApp extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             home: const SplashScreen(),
           );
         },
@@ -96,4 +109,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-

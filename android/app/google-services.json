@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "426509679731",
+    "project_id": "tanda-kita-a82ce",
+    "storage_bucket": "tanda-kita-a82ce.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:426509679731:android:d4bd7d6c8ac71f3cc3be06",
+        "android_client_info": {
+          "package_name": "com.smile.tandakita"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "426509679731-0fkhjog55nnfu74mom2pkm4jboo403t6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDonzm5u9LSMXrDbBRkzsDcc-BfPkIdgLU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "426509679731-0fkhjog55nnfu74mom2pkm4jboo403t6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

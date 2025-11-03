@@ -1,158 +1,117 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
+import 'package:tandakita/features/authentication/presentation/viewmodel/login_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/home_screen.dart';
-import 'package:tandakita/features/authentication/presentation/pages/register_screen.dart';
 
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
-
-  @override
-  _LoginScreenState createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends State<LoginScreen> {
-  bool _obscureText = true;
-  bool _rememberMe = false;
+class LoginScreen extends StatelessWidget {
+  LoginScreen({super.key});
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    
+    final vm = context.watch<LoginViewModel>();
+
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 80),
-              Text(
-                l10n.appTitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A2E46),
+          padding: const EdgeInsets.all(24),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text("Login",
+                    style:
+                        TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 32),
+                TextFormField(
+                  controller: vm.emailController,
+                  decoration: const InputDecoration(
+                    hintText: "Email",
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return "Email required";
+                    if (!v.contains("@")) return "Invalid email";
+                    return null;
+                  },
                 ),
-              ),
-              const SizedBox(height: 80),
-              TextField(
-                decoration: InputDecoration(
-                  labelText: l10n.email,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 16,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                obscureText: _obscureText,
-                decoration: InputDecoration(
-                  labelText: l10n.password,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 16,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureText ? Icons.visibility : Icons.visibility_off,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureText = !_obscureText;
-                      });
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Checkbox(
-                    value: _rememberMe,
-                    onChanged: (value) {
-                      setState(() {
-                        _rememberMe = value ?? false;
-                      });
-                    },
-                  ),
-                  Text(l10n.rememberMe),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () {
-                      // Handle forgot password
-                    },
-                    child: Text(
-                      l10n.forgotPassword,
-                      style: const TextStyle(
-                        color: Color(0xFF1A2E46),
-                      ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: vm.passwordController,
+                  obscureText: vm.obscureText,
+                  decoration: InputDecoration(
+                    hintText: "Password",
+                    border: const OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                      icon: Icon(vm.obscureText
+                          ? Icons.visibility
+                          : Icons.visibility_off),
+                      onPressed: vm.togglePassword,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const HomeScreen(),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A2E46),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return "Password required";
+                    if (v.length < 6) return "Min 6 chars";
+                    return null;
+                  },
                 ),
-                child: Text(
-                  l10n.signIn,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 24.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Row(
                   children: [
-                    Text(l10n.dontHaveAccount),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const RegisterScreen(),
-                          ),
-                        );
-                      },
-                      child: Text(
-                        l10n.signUp,
-                        style: const TextStyle(
-                          color: Color(0xFF1A2E46),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    Checkbox(
+                      value: vm.rememberMe,
+                      onChanged: (v) => vm.toggleRememberMe(v ?? false),
                     ),
+                    const Text("Remember me")
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: vm.isLoading
+                      ? null
+                      : () async {
+                          if (!_formKey.currentState!.validate()) return;
+
+                          final success = await vm.login();
+
+                          if (!success) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content:
+                                      Text(vm.errorMessage ?? "Login failed"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                            return;
+                          }
+
+                          if (!context.mounted) return;
+
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const HomeScreen(),
+                            ),
+                          );
+                        },
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    backgroundColor: const Color(0xFF1A2E47),
+                  ),
+                  child: vm.isLoading
+                      ? const CircularProgressIndicator()
+                      : const Text("Login",
+                          style: TextStyle(color: Colors.white)),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      Navigator.pushReplacementNamed(context, "/register"),
+                  child: const Text("Don't have an account? Register"),
+                ),
+              ],
+            ),
           ),
         ),
       ),
