@@ -78,23 +78,28 @@ class RegisterScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 ElevatedButton(
-                  onPressed: vm.isLoading
-                      ? null
-                      : () async {
-                          if (!_formKey.currentState!.validate()) return;
+                  onPressed: () async {
+                    final success = await vm.register();
 
-                          final success = await vm.register();
+                    if (!context.mounted) return; // ✅ pastikan widget masih ada
 
-                          if (success && context.mounted) {
-                            Navigator.pushReplacementNamed(context, "/home");
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                  content: Text(
-                                      vm.errorMessage ?? "Register failed")),
-                            );
-                          }
-                        },
+                    if (success) {
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Register berhasil! Silakan login."),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(vm.errorMessage ?? "Register failed"),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  },
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
                     backgroundColor: const Color(0xFF1A2E47),
@@ -105,8 +110,7 @@ class RegisterScreen extends StatelessWidget {
                           style: TextStyle(color: Colors.white)),
                 ),
                 TextButton(
-                  onPressed: () =>
-                      Navigator.pushReplacementNamed(context, "/login"),
+                  onPressed: () => Navigator.pop(context),
                   child: const Text("Already have account? Login"),
                 ),
               ],

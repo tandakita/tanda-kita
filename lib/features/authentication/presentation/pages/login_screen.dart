@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tandakita/features/authentication/presentation/pages/register_screen.dart';
 import 'package:tandakita/features/authentication/presentation/viewmodel/login_viewmodel.dart';
+import 'package:tandakita/features/authentication/presentation/viewmodel/register_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/home_screen.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -106,8 +108,17 @@ class LoginScreen extends StatelessWidget {
                           style: TextStyle(color: Colors.white)),
                 ),
                 TextButton(
-                  onPressed: () =>
-                      Navigator.pushReplacementNamed(context, "/register"),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ChangeNotifierProvider(
+                          create: (_) => RegisterViewModel(),
+                          child: RegisterScreen(),
+                        ),
+                      ),
+                    );
+                  },
                   child: const Text("Don't have an account? Register"),
                 ),
               ],
