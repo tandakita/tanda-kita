@@ -3,7 +3,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../services/tts_service.dart';
 
 class TtsSettingsWidget extends StatefulWidget {
-  const TtsSettingsWidget({Key? key}) : super(key: key);
+  const TtsSettingsWidget({super.key});
 
   @override
   State<TtsSettingsWidget> createState() => _TtsSettingsWidgetState();
@@ -11,12 +11,12 @@ class TtsSettingsWidget extends StatefulWidget {
 
 class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
   final TtsService _ttsService = TtsService();
-  
+
   double _speechRate = 0.5;
   double _volume = 1.0;
   double _pitch = 1.0;
   String _selectedLanguage = "id-ID";
-  
+
   List<String> _languages = ["id-ID", "en-US", "en-GB"];
   List<Map<String, String>> _voices = [];
 
@@ -29,7 +29,7 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
   Future<void> _loadVoices() async {
     final languages = await _ttsService.getLanguages();
     final voices = await _ttsService.getVoices();
-    
+
     setState(() {
       _languages = languages.cast<String>();
       _voices = voices.map((voice) => Map<String, String>.from(voice)).toList();
@@ -39,7 +39,7 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -51,7 +51,7 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
           ),
         ),
         const SizedBox(height: 16),
-        
+
         // Language Selection
         Row(
           children: [
@@ -158,4 +158,4 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
       ],
     );
   }
-} 
+}

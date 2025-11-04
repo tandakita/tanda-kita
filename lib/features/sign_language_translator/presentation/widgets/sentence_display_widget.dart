@@ -13,19 +13,19 @@ class SentenceDisplayWidget extends StatelessWidget {
   final Function(String)? onSuggestionSelected;
 
   const SentenceDisplayWidget({
-    Key? key,
+    super.key,
     required this.sentence,
     this.currentWord,
     this.lastDetectedSign,
     this.wordSuggestions = const [],
     this.onSpeakSentence,
     this.onSuggestionSelected,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
@@ -58,9 +58,9 @@ class SentenceDisplayWidget extends StatelessWidget {
                 ),
             ],
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           // Sentence display area
           Container(
             width: double.infinity,
@@ -100,7 +100,7 @@ class SentenceDisplayWidget extends StatelessWidget {
                           if (i < sentence.words.length - 1)
                             const TextSpan(text: ' '),
                         ],
-                        
+
                         // Current word being built
                         if (currentWord != null && currentWord!.isNotEmpty) ...[
                           if (sentence.words.isNotEmpty)
@@ -114,7 +114,7 @@ class SentenceDisplayWidget extends StatelessWidget {
                             ),
                           ),
                         ],
-                        
+
                         // Blinking cursor
                         if (currentWord != null)
                           const TextSpan(
@@ -128,7 +128,7 @@ class SentenceDisplayWidget extends StatelessWidget {
                     ),
                   ),
           ),
-          
+
           // Current word info
           if (currentWord != null && currentWord!.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -159,7 +159,7 @@ class SentenceDisplayWidget extends StatelessWidget {
               ],
             ),
           ],
-          
+
           // Last detected sign
           if (lastDetectedSign != null) ...[
             const SizedBox(height: 8),
@@ -190,7 +190,7 @@ class SentenceDisplayWidget extends StatelessWidget {
               ],
             ),
           ],
-          
+
           // Word suggestions
           if (wordSuggestions.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -232,7 +232,7 @@ class SentenceDisplayWidget extends StatelessWidget {
               }).toList(),
             ),
           ],
-          
+
           // Statistics
           if (sentence.words.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -258,4 +258,4 @@ class SentenceDisplayWidget extends StatelessWidget {
       ),
     );
   }
-} 
+}

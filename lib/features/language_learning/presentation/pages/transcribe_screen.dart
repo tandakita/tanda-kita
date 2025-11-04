@@ -4,7 +4,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/transcribe_viewmodel.dart';
 
 class TranscribeScreen extends StatefulWidget {
-  const TranscribeScreen({Key? key}) : super(key: key);
+  const TranscribeScreen({super.key});
 
   @override
   State<TranscribeScreen> createState() => _TranscribeScreenState();
@@ -90,7 +90,8 @@ class _TranscribeScreenState extends State<TranscribeScreen> {
               // Language indicator
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.green[100],
                   borderRadius: BorderRadius.circular(16),
@@ -122,7 +123,8 @@ class _TranscribeScreenState extends State<TranscribeScreen> {
                         if (viewModel.isListening)
                           Container(
                             margin: const EdgeInsets.only(bottom: 16),
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
                               color: Colors.red[50],
                               borderRadius: BorderRadius.circular(20),
@@ -155,7 +157,9 @@ class _TranscribeScreenState extends State<TranscribeScreen> {
                           child: Center(
                             child: viewModel.transcribedText.isEmpty
                                 ? Text(
-                                    viewModel.isListening ? 'Speak now in Indonesian...' : l10n.clickRecordToStart,
+                                    viewModel.isListening
+                                        ? 'Speak now in Indonesian...'
+                                        : l10n.clickRecordToStart,
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.grey[700],
@@ -188,7 +192,8 @@ class _TranscribeScreenState extends State<TranscribeScreen> {
                       onTap: () => viewModel.stopAndClearText(),
                     ),
                     IconButtonWidget(
-                      iconData: viewModel.isSpeaking ? Icons.stop : Icons.volume_up,
+                      iconData:
+                          viewModel.isSpeaking ? Icons.stop : Icons.volume_up,
                       label: viewModel.isSpeaking ? l10n.stop : l10n.playAudio,
                       isEnabled: viewModel.canSpeak,
                       onTap: () => viewModel.toggleSpeaking(),
@@ -219,13 +224,13 @@ class IconButtonWidget extends StatelessWidget {
   final bool isPrimary;
 
   const IconButtonWidget({
-    Key? key,
+    super.key,
     required this.iconData,
     required this.label,
     required this.onTap,
     this.isEnabled = true,
     this.isPrimary = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +243,9 @@ class IconButtonWidget extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: isPrimary ? (isEnabled ? Colors.red : Colors.grey[400]) : (isEnabled ? Colors.blue : Colors.grey[400]),
+              color: isPrimary
+                  ? (isEnabled ? Colors.red : Colors.grey[400])
+                  : (isEnabled ? Colors.blue : Colors.grey[400]),
               borderRadius: BorderRadius.circular(30),
             ),
             child: Icon(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:tandakita/features/sign_language_translator/data/services/enhanced_tflite_service.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class EnhancedTFLiteScreen extends StatefulWidget {
   const EnhancedTFLiteScreen({super.key});
@@ -24,7 +23,7 @@ class _EnhancedTFLiteScreenState extends State<EnhancedTFLiteScreen>
 
   // Detection results
   EnhancedDetectionResult? _currentDetection;
-  List<EnhancedDetectionResult> _detectionHistory = [];
+  final List<EnhancedDetectionResult> _detectionHistory = [];
 
   // Performance tracking
   int _frameCount = 0;
@@ -32,7 +31,7 @@ class _EnhancedTFLiteScreenState extends State<EnhancedTFLiteScreen>
   double _fps = 0.0;
 
   // UI state
-  bool _showConfidenceSettings = false;
+  // final bool _showConfidenceSettings = false;
   bool _showPerformanceDetails = false;
 
   // Animation controllers
@@ -230,8 +229,6 @@ class _EnhancedTFLiteScreenState extends State<EnhancedTFLiteScreen>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -344,8 +341,8 @@ class _EnhancedTFLiteScreenState extends State<EnhancedTFLiteScreen>
           decoration: BoxDecoration(
             border: Border.all(
               color: _currentDetection!.isConfident
-                  ? Colors.green.withOpacity(0.8)
-                  : Colors.orange.withOpacity(0.6),
+                  ? Colors.green.withValues(alpha: 0.8)
+                  : Colors.orange.withValues(alpha: 0.6),
               width: 3 * _pulseAnimation.value,
             ),
             borderRadius: BorderRadius.circular(16),
@@ -357,7 +354,7 @@ class _EnhancedTFLiteScreenState extends State<EnhancedTFLiteScreen>
 
   Widget _buildMainResultsCard() {
     return Card(
-      color: Colors.black.withOpacity(0.8),
+      color: Colors.black.withValues(alpha: 0.8),
       child: Padding(
         padding: EdgeInsets.all(16),
         child: Column(
@@ -467,7 +464,7 @@ class _EnhancedTFLiteScreenState extends State<EnhancedTFLiteScreen>
     }
 
     return Card(
-      color: Colors.blue.withOpacity(0.8),
+      color: Colors.blue.withValues(alpha: 0.8),
       child: Padding(
         padding: EdgeInsets.all(12),
         child: Column(
@@ -498,8 +495,8 @@ class _EnhancedTFLiteScreenState extends State<EnhancedTFLiteScreen>
                         ),
                       ),
                       backgroundColor: detection.isConfident
-                          ? Colors.green.withOpacity(0.7)
-                          : Colors.orange.withOpacity(0.7),
+                          ? Colors.green.withValues(alpha: 0.7)
+                          : Colors.orange.withValues(alpha: 0.7),
                       side: BorderSide.none,
                     ),
                   )
@@ -551,7 +548,7 @@ class _EnhancedTFLiteScreenState extends State<EnhancedTFLiteScreen>
       children: [
         Container(
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
+            color: Colors.white.withValues(alpha: 0.2),
             shape: BoxShape.circle,
           ),
           child: IconButton(
@@ -797,6 +794,3 @@ class _EnhancedTFLiteScreenState extends State<EnhancedTFLiteScreen>
     super.dispose();
   }
 }
-
-
-

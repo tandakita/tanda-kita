@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:developer';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -9,13 +10,13 @@ List<CameraDescription> cameras = [];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   try {
     cameras = await availableCameras();
   } catch (e) {
-    print('Error getting cameras: $e');
+    log('Error getting cameras: $e');
   }
-  
+
   runApp(const MyApp());
 }
 
@@ -39,7 +40,8 @@ class SignLanguageDetectionApp extends StatefulWidget {
   const SignLanguageDetectionApp({super.key});
 
   @override
-  State<SignLanguageDetectionApp> createState() => _SignLanguageDetectionAppState();
+  State<SignLanguageDetectionApp> createState() =>
+      _SignLanguageDetectionAppState();
 }
 
 class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
@@ -72,32 +74,33 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
       });
 
       _interpreter = await Interpreter.fromAsset('model_quant.tflite');
-      
+
       setState(() {
         _isModelLoaded = true;
         _status = 'Model loaded successfully';
       });
-      
-      print('Model loaded successfully');
+
+      log('Model loaded successfully');
     } catch (e) {
       setState(() {
         _status = 'Error loading model: $e';
       });
-      print('Error loading model: $e');
+      log('Error loading model: $e');
     }
   }
 
   Future<void> _loadLabels() async {
     try {
       final labelData = await rootBundle.loadString('assets/labels.txt');
-      _labels = labelData.split('\n')
+      _labels = labelData
+          .split('\n')
           .where((line) => line.trim().isNotEmpty)
           .map((line) => line.split(' ').last)
           .toList();
-      
-      print('Labels loaded: ${_labels.length} labels');
+
+      log('Labels loaded: ${_labels.length} labels');
     } catch (e) {
-      print('Error loading labels: $e');
+      log('Error loading labels: $e');
     }
   }
 
@@ -121,7 +124,7 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
       );
 
       await _cameraController!.initialize();
-      
+
       setState(() {
         _isCameraInitialized = true;
         _status = 'Ready for detection';
@@ -129,12 +132,11 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
 
       // Start image stream for real-time processing
       _cameraController!.startImageStream(_processCameraImage);
-      
     } catch (e) {
       setState(() {
         _status = 'Error initializing camera: $e';
       });
-      print('Error initializing camera: $e');
+      log('Error initializing camera: $e');
     }
   }
 
@@ -148,24 +150,25 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
     try {
       // Convert CameraImage to the format expected by the model
       var inputImage = _preprocessImage(cameraImage);
-      
+
       // Run inference
       var output = Float32List(26); // 26 letters A-Z
       _interpreter!.run(inputImage, output);
-      
+
       // Find the prediction with highest confidence
       double maxConfidence = 0.0;
       int maxIndex = 0;
-      
+
       for (int i = 0; i < output.length; i++) {
         if (output[i] > maxConfidence) {
           maxConfidence = output[i];
           maxIndex = i;
         }
       }
-      
+
       // Update UI with prediction
-      if (maxConfidence > 0.5 && maxIndex < _labels.length) { // Only show if confidence > 50%
+      if (maxConfidence > 0.5 && maxIndex < _labels.length) {
+        // Only show if confidence > 50%
         setState(() {
           _currentPrediction = _labels[maxIndex];
           _confidence = maxConfidence;
@@ -176,9 +179,8 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
           _confidence = 0.0;
         });
       }
-      
     } catch (e) {
-      print('Error processing image: $e');
+      log('Error processing image: $e');
     }
 
     setState(() {
@@ -190,32 +192,34 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
     // Convert CameraImage to RGB
     final int width = cameraImage.width;
     final int height = cameraImage.height;
-    
+
     // Create a simple grayscale conversion for the model
     // Note: This is a simplified preprocessing - you may need to adjust based on your model's requirements
-    
+
     // Assuming the model expects 224x224 input (common for image classification)
     const int modelInputSize = 224;
     var input = Float32List(modelInputSize * modelInputSize * 3); // RGB
-    
+
     // Simple resize and normalize (you might need more sophisticated preprocessing)
-    final int resizeStep = (width * height) ~/ (modelInputSize * modelInputSize);
-    
+    final int resizeStep =
+        (width * height) ~/ (modelInputSize * modelInputSize);
+
     int inputIndex = 0;
     for (int i = 0; i < cameraImage.planes[0].bytes.length; i += resizeStep) {
       if (inputIndex >= input.length) break;
-      
-      final pixelValue = cameraImage.planes[0].bytes[i] / 255.0; // Normalize to 0-1
-      
+
+      final pixelValue =
+          cameraImage.planes[0].bytes[i] / 255.0; // Normalize to 0-1
+
       // Set RGB values (grayscale)
       if (inputIndex + 2 < input.length) {
-        input[inputIndex] = pixelValue;     // R
+        input[inputIndex] = pixelValue; // R
         input[inputIndex + 1] = pixelValue; // G
         input[inputIndex + 2] = pixelValue; // B
         inputIndex += 3;
       }
     }
-    
+
     return input;
   }
 
@@ -265,7 +269,7 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
               textAlign: TextAlign.center,
             ),
           ),
-          
+
           // Camera preview
           Expanded(
             flex: 3,
@@ -279,7 +283,8 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
                           fit: BoxFit.fitWidth,
                           child: SizedBox(
                             width: MediaQuery.of(context).size.width,
-                            height: MediaQuery.of(context).size.width / _cameraController!.value.aspectRatio,
+                            height: MediaQuery.of(context).size.width /
+                                _cameraController!.value.aspectRatio,
                             child: CameraPreview(_cameraController!),
                           ),
                         ),
@@ -310,7 +315,7 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
                     ),
             ),
           ),
-          
+
           // Prediction display
           Container(
             width: double.infinity,
@@ -322,13 +327,13 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: _currentPrediction.isNotEmpty 
-                        ? Colors.green.shade50 
+                    color: _currentPrediction.isNotEmpty
+                        ? Colors.green.shade50
                         : Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(15),
                     border: Border.all(
-                      color: _currentPrediction.isNotEmpty 
-                          ? Colors.green 
+                      color: _currentPrediction.isNotEmpty
+                          ? Colors.green
                           : Colors.grey.shade300,
                       width: 2,
                     ),
@@ -345,12 +350,14 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        _currentPrediction.isNotEmpty ? _currentPrediction : '--',
+                        _currentPrediction.isNotEmpty
+                            ? _currentPrediction
+                            : '--',
                         style: TextStyle(
                           fontSize: 48,
                           fontWeight: FontWeight.bold,
-                          color: _currentPrediction.isNotEmpty 
-                              ? Colors.green.shade700 
+                          color: _currentPrediction.isNotEmpty
+                              ? Colors.green.shade700
                               : Colors.grey.shade400,
                         ),
                       ),
@@ -367,9 +374,9 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
                     ],
                   ),
                 ),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // Instructions
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -402,7 +409,7 @@ class _SignLanguageDetectionAppState extends State<SignLanguageDetectionApp> {
           ),
         ],
       ),
-      
+
       // Control buttons
       floatingActionButton: _isCameraInitialized
           ? FloatingActionButton(

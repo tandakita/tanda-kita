@@ -8,7 +8,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="true" />
     
    <application
-        android:label="tandakita"
+        android:label="Tanda Kita"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -8,7 +8,8 @@ class AddSignLanguageWordScreen extends StatefulWidget {
   const AddSignLanguageWordScreen({super.key});
 
   @override
-  State<AddSignLanguageWordScreen> createState() => _AddSignLanguageWordScreenState();
+  State<AddSignLanguageWordScreen> createState() =>
+      _AddSignLanguageWordScreenState();
 }
 
 class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
@@ -32,7 +33,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -69,30 +70,32 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 20),
-                
+
                 // GIF Upload Area
                 GestureDetector(
-                  onTap: viewModel.isLoading ? null : () => viewModel.selectGifFile(),
+                  onTap: viewModel.isLoading
+                      ? null
+                      : () => viewModel.selectGifFile(),
                   child: Container(
                     height: 200,
                     width: double.infinity,
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: viewModel.hasSelectedFile 
-                            ? Colors.green.shade300 
+                        color: viewModel.hasSelectedFile
+                            ? Colors.green.shade300
                             : Colors.grey.shade300,
                         width: 2,
                       ),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: viewModel.hasSelectedFile 
+                    child: viewModel.hasSelectedFile
                         ? _buildSelectedGifDisplay(viewModel)
                         : _buildGifPlaceholder(l10n, viewModel),
                   ),
                 ),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // How to create GIF link
                 Align(
                   alignment: Alignment.centerRight,
@@ -111,16 +114,16 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                     ),
                   ),
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Description Input
                 Container(
                   height: 55,
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: _descriptionController.text.trim().isNotEmpty 
-                          ? Colors.green.shade300 
+                      color: _descriptionController.text.trim().isNotEmpty
+                          ? Colors.green.shade300
                           : Colors.grey.shade300,
                     ),
                     borderRadius: BorderRadius.circular(8),
@@ -142,9 +145,9 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                     ),
                   ),
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Error message
                 if (viewModel.state == AddSignLanguageState.error)
                   Container(
@@ -167,9 +170,9 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                       ],
                     ),
                   ),
-                
+
                 const Spacer(),
-                
+
                 // Save Button
                 SizedBox(
                   width: double.infinity,
@@ -178,8 +181,8 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                         ? () => viewModel.saveSignLanguageWord()
                         : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: viewModel.isValid 
-                          ? const Color(0xFF1A3A59) 
+                      backgroundColor: viewModel.isValid
+                          ? const Color(0xFF1A3A59)
                           : Colors.grey.shade400,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -249,7 +252,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
             ),
           ),
         ),
-        
+
         // Remove button
         Positioned(
           top: 8,
@@ -258,7 +261,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
             onTap: () => viewModel.removeSelectedFile(),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.8),
+                color: Colors.red.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(20),
               ),
               padding: const EdgeInsets.all(4),
@@ -270,7 +273,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
             ),
           ),
         ),
-        
+
         // File name overlay
         Positioned(
           bottom: 0,
@@ -283,7 +286,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.transparent,
-                  Colors.black.withOpacity(0.7),
+                  Colors.black.withValues(alpha: 0.7),
                 ],
               ),
             ),
@@ -303,7 +306,8 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
     );
   }
 
-  Widget _buildGifPlaceholder(AppLocalizations l10n, AddSignLanguageViewModel viewModel) {
+  Widget _buildGifPlaceholder(
+      AppLocalizations l10n, AddSignLanguageViewModel viewModel) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

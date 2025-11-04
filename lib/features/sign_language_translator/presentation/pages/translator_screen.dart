@@ -1,17 +1,18 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:camera/camera.dart';
 import '../bloc/translator_bloc.dart';
 import '../widgets/sentence_display_widget.dart';
-import '../widgets/camera_preview_widget.dart';
 import '../widgets/translation_controls_widget.dart';
 import '../../../../core/services/tts_service.dart';
 import '../../data/services/tensorflow_integration_service.dart';
 import '../../injection_container.dart' as di;
 
 class TranslatorScreen extends StatefulWidget {
-  const TranslatorScreen({Key? key}) : super(key: key);
+  const TranslatorScreen({super.key});
 
   @override
   State<TranslatorScreen> createState() => _TranslatorScreenState();
@@ -60,14 +61,13 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
       // Start processing camera frames
       _cameraController.startImageStream(_processCameraImage);
     } catch (e) {
-      print('Error initializing camera: $e');
+      log('Error initializing camera: $e');
     }
   }
 
   void _processCameraImage(CameraImage image) {
     if (_isPaused) return;
 
-    // TODO: Integrate with your existing TensorFlow processing
     // This is where you would process the camera image with your TensorFlow model
     // For now, this is a placeholder that would connect to your existing detection logic
 
@@ -110,7 +110,7 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
         });
       }
     } catch (e) {
-      print('Error processing image: $e');
+      log('Error processing image: $e');
     }
   }
 
@@ -129,7 +129,7 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
@@ -167,7 +167,9 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () {
-                      context.read<TranslatorBloc>().add(TranslatorInitialized());
+                      context
+                          .read<TranslatorBloc>()
+                          .add(TranslatorInitialized());
                     },
                     child: Text(l10n.retry),
                   ),
@@ -186,14 +188,14 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                     padding: const EdgeInsets.all(16),
                     child: _isCameraInitialized
                         ?
-                    // CameraPreviewWidget(
-                    //         controller: _cameraController,
-                    //         currentPrediction: _currentPrediction,
-                    //         confidence: _currentConfidence,
-                    //         isDetecting: _isDetecting,
-                    //         status: _isPaused ? l10n.paused : null,
-                    //       )
-                    Container()
+                        // CameraPreviewWidget(
+                        //         controller: _cameraController,
+                        //         currentPrediction: _currentPrediction,
+                        //         confidence: _currentConfidence,
+                        //         isDetecting: _isDetecting,
+                        //         status: _isPaused ? l10n.paused : null,
+                        //       )
+                        Container()
                         : Container(
                             decoration: BoxDecoration(
                               color: Colors.black,
@@ -218,7 +220,8 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                       currentWord: state.currentWord,
                       lastDetectedSign: state.lastDetectedSign,
                       wordSuggestions: state.wordSuggestions,
-                      onSpeakSentence: () => _ttsService.speak(state.currentSentence.fullText),
+                      onSpeakSentence: () =>
+                          _ttsService.speak(state.currentSentence.fullText),
                       onSuggestionSelected: (suggestion) {
                         context.read<TranslatorBloc>().add(
                               WordSuggestionSelected(suggestion),
@@ -245,7 +248,8 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                   onPause: _togglePause,
                   onResume: _togglePause,
                   isPaused: _isPaused,
-                  canCompleteWord: state.currentWord != null && state.currentWord!.isNotEmpty,
+                  canCompleteWord: state.currentWord != null &&
+                      state.currentWord!.isNotEmpty,
                   canRemoveWord: state.currentSentence.words.isNotEmpty,
                   canSaveSentence: state.currentSentence.fullText.isNotEmpty,
                 ),
@@ -261,7 +265,7 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
 
   void _showSettingsDialog() {
     final l10n = AppLocalizations.of(context)!;
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(

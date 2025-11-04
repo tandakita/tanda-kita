@@ -14,7 +14,7 @@ class PermissionViewModel extends ChangeNotifier {
   String _errorMessage = '';
   bool _cameraGranted = false;
   bool _microphoneGranted = false;
-  List<String> _deniedPermissions = [];
+  final List<String> _deniedPermissions = [];
 
   // Getters
   PermissionState get state => _state;
@@ -42,8 +42,10 @@ class PermissionViewModel extends ChangeNotifier {
       ].request();
 
       // Check permission results
-      _cameraGranted = permissions[Permission.camera] == PermissionStatus.granted;
-      _microphoneGranted = permissions[Permission.microphone] == PermissionStatus.granted;
+      _cameraGranted =
+          permissions[Permission.camera] == PermissionStatus.granted;
+      _microphoneGranted =
+          permissions[Permission.microphone] == PermissionStatus.granted;
 
       // Update denied permissions list
       _deniedPermissions.clear();
@@ -92,4 +94,4 @@ class PermissionViewModel extends ChangeNotifier {
   Future<void> openSettings() async {
     await openAppSettings();
   }
-} 
+}

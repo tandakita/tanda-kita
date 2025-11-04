@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/practice_viewmodel.dart';
 
 class SignLanguageDetailScreen extends StatelessWidget {
   final SignLanguageWord word;
 
   const SignLanguageDetailScreen({
-    Key? key,
+    super.key,
     required this.word,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
-    
     return Scaffold(
       appBar: AppBar(
         title: Text(word.title),
@@ -56,7 +54,7 @@ class SignLanguageDetailScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            
+
             // GIF display
             Expanded(
               child: Card(
@@ -75,7 +73,7 @@ class SignLanguageDetailScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      
+
                       // GIF Container
                       Expanded(
                         child: Container(
@@ -125,9 +123,9 @@ class SignLanguageDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             // Practice instruction
             Card(
               color: Colors.blue.shade50,
@@ -159,4 +157,4 @@ class SignLanguageDetailScreen extends StatelessWidget {
       ),
     );
   }
-} 
+}

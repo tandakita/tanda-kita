@@ -24,10 +24,12 @@ class AddSignLanguageViewModel extends ChangeNotifier {
   File? get selectedGifFile => _selectedGifFile;
   String get selectedFileName => _selectedFileName;
   String get errorMessage => _errorMessage;
-  bool get isLoading => _state == AddSignLanguageState.loadingFilePicker || 
-                       _state == AddSignLanguageState.saving;
+  bool get isLoading =>
+      _state == AddSignLanguageState.loadingFilePicker ||
+      _state == AddSignLanguageState.saving;
   bool get hasSelectedFile => _selectedGifFile != null;
-  bool get isValid => _description.trim().isNotEmpty && _selectedGifFile != null;
+  bool get isValid =>
+      _description.trim().isNotEmpty && _selectedGifFile != null;
 
   // Private methods
   void _setState(AddSignLanguageState newState) {
@@ -49,10 +51,10 @@ class AddSignLanguageViewModel extends ChangeNotifier {
   // Select GIF file from gallery/file manager
   Future<void> selectGifFile() async {
     _setState(AddSignLanguageState.loadingFilePicker);
-    
+
     try {
       final ImagePicker picker = ImagePicker();
-      
+
       // Show dialog to choose source
       final XFile? selectedFile = await picker.pickImage(
         source: ImageSource.gallery,
@@ -65,7 +67,7 @@ class AddSignLanguageViewModel extends ChangeNotifier {
           _selectedGifFile = File(selectedFile.path);
           _selectedFileName = selectedFile.name;
           _setState(AddSignLanguageState.fileSelected);
-          
+
           if (kDebugMode) {
             print('Selected GIF file: $_selectedFileName');
           }
@@ -94,20 +96,20 @@ class AddSignLanguageViewModel extends ChangeNotifier {
   // Save sign language word
   Future<void> saveSignLanguageWord() async {
     if (!isValid) return;
-    
+
     _setState(AddSignLanguageState.saving);
-    
+
     try {
-      // TODO: Implement actual save logic here
       // This could involve:
       // 1. Copying the GIF file to app's asset directory
       // 2. Saving the word data to local storage/database
       // 3. Updating the practice screen data
-      
-      await Future.delayed(const Duration(seconds: 2)); // Simulate save operation
-      
+
+      await Future.delayed(
+          const Duration(seconds: 2)); // Simulate save operation
+
       _setState(AddSignLanguageState.saved);
-      
+
       if (kDebugMode) {
         print('Sign language word saved: $_description');
       }
@@ -128,4 +130,4 @@ class AddSignLanguageViewModel extends ChangeNotifier {
     _errorMessage = '';
     notifyListeners();
   }
-} 
+}

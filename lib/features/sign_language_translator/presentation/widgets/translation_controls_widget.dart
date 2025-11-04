@@ -13,7 +13,7 @@ class TranslationControlsWidget extends StatelessWidget {
   final bool canSaveSentence;
 
   const TranslationControlsWidget({
-    Key? key,
+    super.key,
     this.onWordComplete,
     this.onRemoveWord,
     this.onClearSentence,
@@ -24,7 +24,7 @@ class TranslationControlsWidget extends StatelessWidget {
     this.canCompleteWord = false,
     this.canRemoveWord = false,
     this.canSaveSentence = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +38,7 @@ class TranslationControlsWidget extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
+            color: Colors.grey.withValues(alpha: 0.3),
             spreadRadius: 1,
             blurRadius: 5,
             offset: const Offset(0, -2),
@@ -58,7 +58,7 @@ class TranslationControlsWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          
+
           // Primary controls row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -71,7 +71,7 @@ class TranslationControlsWidget extends StatelessWidget {
                 isPrimary: true,
                 color: isPaused ? Colors.green : Colors.orange,
               ),
-              
+
               // Complete word button
               _ControlButton(
                 icon: Icons.check_circle,
@@ -79,7 +79,7 @@ class TranslationControlsWidget extends StatelessWidget {
                 onPressed: canCompleteWord ? onWordComplete : null,
                 color: Colors.blue,
               ),
-              
+
               // Remove word button
               _ControlButton(
                 icon: Icons.backspace,
@@ -89,9 +89,9 @@ class TranslationControlsWidget extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Secondary controls row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -103,7 +103,7 @@ class TranslationControlsWidget extends StatelessWidget {
                 onPressed: onClearSentence,
                 color: Colors.grey,
               ),
-              
+
               // Save sentence button
               _ControlButton(
                 icon: Icons.save,
@@ -127,19 +127,18 @@ class _ControlButton extends StatelessWidget {
   final bool isPrimary;
 
   const _ControlButton({
-    Key? key,
     required this.icon,
     required this.label,
     this.onPressed,
     this.color = Colors.grey,
     this.isPrimary = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     final isEnabled = onPressed != null;
     final effectiveColor = isEnabled ? color : Colors.grey;
-    
+
     return Opacity(
       opacity: isEnabled ? 1.0 : 0.5,
       child: Column(
@@ -151,7 +150,7 @@ class _ControlButton extends StatelessWidget {
               width: isPrimary ? 64 : 56,
               height: isPrimary ? 64 : 56,
               decoration: BoxDecoration(
-                color: effectiveColor.withOpacity(0.1),
+                color: effectiveColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: effectiveColor,
@@ -192,7 +191,7 @@ class TranslationControlsSettings extends StatelessWidget {
   final Function(bool)? onAutoCompleteChanged;
 
   const TranslationControlsSettings({
-    Key? key,
+    super.key,
     required this.confidenceThreshold,
     required this.wordCompletionTimeout,
     required this.enableWordSuggestions,
@@ -201,7 +200,7 @@ class TranslationControlsSettings extends StatelessWidget {
     this.onTimeoutChanged,
     this.onWordSuggestionsChanged,
     this.onAutoCompleteChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -224,7 +223,7 @@ class TranslationControlsSettings extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          
+
           // Confidence threshold
           Text(
             'Confidence Threshold: ${(confidenceThreshold * 100).toStringAsFixed(0)}%',
@@ -238,7 +237,7 @@ class TranslationControlsSettings extends StatelessWidget {
             onChanged: onConfidenceChanged,
           ),
           const SizedBox(height: 16),
-          
+
           // Word completion timeout
           Text(
             'Word Completion Timeout: ${wordCompletionTimeout}ms',
@@ -252,7 +251,7 @@ class TranslationControlsSettings extends StatelessWidget {
             onChanged: (value) => onTimeoutChanged?.call(value.toInt()),
           ),
           const SizedBox(height: 16),
-          
+
           // Settings switches
           SwitchListTile(
             title: const Text('Enable Word Suggestions'),
@@ -270,4 +269,4 @@ class TranslationControlsSettings extends StatelessWidget {
       ),
     );
   }
-} 
+}

@@ -10,14 +10,14 @@ class TtsButton extends StatefulWidget {
   final bool enabled;
 
   const TtsButton({
-    Key? key,
+    super.key,
     required this.text,
     this.icon = Icons.volume_up,
     this.tooltip = 'Play speech',
     this.color,
     this.iconSize = 24.0,
     this.enabled = true,
-  }) : super(key: key);
+  });
 
   @override
   State<TtsButton> createState() => _TtsButtonState();
@@ -62,7 +62,8 @@ class _TtsButtonState extends State<TtsButton> {
         color: widget.color ?? Theme.of(context).primaryColor,
         size: widget.iconSize,
       ),
-      onPressed: widget.enabled && widget.text.isNotEmpty ? _toggleSpeech : null,
+      onPressed:
+          widget.enabled && widget.text.isNotEmpty ? _toggleSpeech : null,
       tooltip: _isPlaying ? 'Stop speech' : widget.tooltip,
     );
   }
@@ -72,4 +73,4 @@ class _TtsButtonState extends State<TtsButton> {
     _ttsService.stop();
     super.dispose();
   }
-} 
+}

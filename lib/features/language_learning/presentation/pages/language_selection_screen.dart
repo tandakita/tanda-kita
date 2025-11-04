@@ -10,7 +10,7 @@ class LanguageSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -30,7 +30,7 @@ class LanguageSelectionScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 40),
-                  
+
                   // Indonesian language option
                   _buildLanguageOption(
                     context: context,
@@ -38,11 +38,12 @@ class LanguageSelectionScreen extends StatelessWidget {
                     language: SupportedLanguage.indonesian,
                     flagAsset: 'assets/images/indonesia_flag.png',
                     title: l10n.indonesian,
-                    isSelected: viewModel.selectedLanguage == SupportedLanguage.indonesian,
+                    isSelected: viewModel.selectedLanguage ==
+                        SupportedLanguage.indonesian,
                   ),
-                  
+
                   const SizedBox(height: 20),
-                  
+
                   // English language option
                   _buildLanguageOption(
                     context: context,
@@ -50,9 +51,10 @@ class LanguageSelectionScreen extends StatelessWidget {
                     language: SupportedLanguage.english,
                     flagAsset: 'assets/images/uk_flag.png',
                     title: l10n.english,
-                    isSelected: viewModel.selectedLanguage == SupportedLanguage.english,
+                    isSelected:
+                        viewModel.selectedLanguage == SupportedLanguage.english,
                   ),
-                  
+
                   if (viewModel.errorMessage.isNotEmpty) ...[
                     const SizedBox(height: 20),
                     Container(
@@ -64,7 +66,8 @@ class LanguageSelectionScreen extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.error_outline, color: Colors.red.shade600, size: 20),
+                          Icon(Icons.error_outline,
+                              color: Colors.red.shade600, size: 20),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -79,22 +82,25 @@ class LanguageSelectionScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                  
+
                   const Spacer(),
-                  
+
                   // Next button
                   Container(
                     width: double.infinity,
                     margin: const EdgeInsets.only(bottom: 40),
                     child: ElevatedButton(
-                      onPressed: viewModel.isLoading ? null : () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const PermissionScreen(),
-                          ),
-                        );
-                      },
+                      onPressed: viewModel.isLoading
+                          ? null
+                          : () {
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const PermissionScreen(),
+                                ),
+                              );
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF1F3A5F),
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -109,7 +115,8 @@ class LanguageSelectionScreen extends StatelessWidget {
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
                           : Text(
@@ -145,7 +152,9 @@ class LanguageSelectionScreen extends StatelessWidget {
           width: isSelected ? 2 : 1,
         ),
         borderRadius: BorderRadius.circular(8),
-        color: isSelected ? const Color(0xFF1F3A5F).withOpacity(0.05) : Colors.white,
+        color: isSelected
+            ? const Color(0xFF1F3A5F).withValues(alpha: 0.05)
+            : Colors.white,
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -191,22 +200,24 @@ class LanguageSelectionScreen extends StatelessWidget {
             color: isSelected ? const Color(0xFF1F3A5F) : Colors.black,
           ),
         ),
-        onTap: viewModel.isLoading ? null : () async {
-          await viewModel.selectLanguage(language);
-          
-          // Show a brief feedback
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  '${AppLocalizations.of(context)!.languageSelection}: $title',
-                ),
-                duration: const Duration(seconds: 1),
-                backgroundColor: const Color(0xFF1F3A5F),
-              ),
-            );
-          }
-        },
+        onTap: viewModel.isLoading
+            ? null
+            : () async {
+                await viewModel.selectLanguage(language);
+
+                // Show a brief feedback
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        '${AppLocalizations.of(context)!.languageSelection}: $title',
+                      ),
+                      duration: const Duration(seconds: 1),
+                      backgroundColor: const Color(0xFF1F3A5F),
+                    ),
+                  );
+                }
+              },
       ),
     );
   }

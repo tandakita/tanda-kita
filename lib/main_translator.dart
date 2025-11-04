@@ -6,15 +6,15 @@ import 'features/sign_language_translator/presentation/pages/translator_screen.d
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize dependency injection
   await di.init();
-  
+
   runApp(const TranslatorApp());
 }
 
 class TranslatorApp extends StatelessWidget {
-  const TranslatorApp({Key? key}) : super(key: key);
+  const TranslatorApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -31,4 +31,4 @@ class TranslatorApp extends StatelessWidget {
       ),
     );
   }
-} 
+}

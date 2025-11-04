@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/foundation.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
@@ -26,10 +28,14 @@ class TranscribeViewModel extends ChangeNotifier {
   String? _indonesianLocaleId;
   bool _shouldContinueListening = false;
   bool _manualStop = false;
-  
+
   // Default Indonesian locale variants to try (in order of preference)
   static const List<String> _preferredIndonesianLocales = [
-    'id-ID', 'id_ID', 'id', 'in-ID', 'in_ID'
+    'id-ID',
+    'id_ID',
+    'id',
+    'in-ID',
+    'in_ID'
   ];
 
   // Text-to-speech related
@@ -65,7 +71,7 @@ class TranscribeViewModel extends ChangeNotifier {
     _errorMessage = error;
     _setState(TranscribeState.error);
     if (kDebugMode) {
-      print('TranscribeViewModel Error: $error');
+      log('TranscribeViewModel Error: $error');
     }
   }
 
@@ -116,7 +122,7 @@ class TranscribeViewModel extends ChangeNotifier {
       _speechAvailable = await _speech.initialize(
         onError: (error) {
           if (kDebugMode) {
-            print('Speech error: ${error.errorMsg}');
+            log('Speech error: ${error.errorMsg}');
           }
           // Only show error and stop if it's a critical error
           if (error.permanent || _manualStop) {
@@ -126,13 +132,15 @@ class TranscribeViewModel extends ChangeNotifier {
         },
         onStatus: (status) {
           if (kDebugMode) {
-            print('Speech status: $status');
+            log('Speech status: $status');
           }
-          
+
           // Auto-restart listening if it stops unexpectedly
-          if (status == 'notListening' && _shouldContinueListening && !_manualStop) {
+          if (status == 'notListening' &&
+              _shouldContinueListening &&
+              !_manualStop) {
             if (kDebugMode) {
-              print('🔄 Auto-restarting speech recognition...');
+              log('🔄 Auto-restarting speech recognition...');
             }
             // Delay restart slightly to avoid rapid restarts
             Future.delayed(const Duration(milliseconds: 500), () {
@@ -152,7 +160,7 @@ class TranscribeViewModel extends ChangeNotifier {
       await _setIndonesianAsDefault();
 
       if (kDebugMode) {
-        print('Speech recognition initialized successfully');
+        log('Speech recognition initialized successfully');
       }
     } catch (e) {
       _speechAvailable = false;
@@ -163,53 +171,53 @@ class TranscribeViewModel extends ChangeNotifier {
   Future<void> _setIndonesianAsDefault() async {
     try {
       final locales = await _speech.locales();
-      
+
       if (kDebugMode) {
-        print('Available locales: ${locales.map((l) => '${l.localeId} - ${l.name}').toList()}');
+        log('Available locales: ${locales.map((l) => '${l.localeId} - ${l.name}').toList()}');
       }
 
       // First, try to find exact matches from our preferred list
       for (String preferredLocale in _preferredIndonesianLocales) {
         final exactMatches = locales.where(
-          (l) => l.localeId.toLowerCase() == preferredLocale.toLowerCase()
-        );
-        
+            (l) => l.localeId.toLowerCase() == preferredLocale.toLowerCase());
+
         if (exactMatches.isNotEmpty) {
           _indonesianLocaleId = exactMatches.first.localeId;
           if (kDebugMode) {
-            print('✅ Found exact Indonesian locale: $_indonesianLocaleId - ${exactMatches.first.name}');
+            log('✅ Found exact Indonesian locale: $_indonesianLocaleId - ${exactMatches.first.name}');
           }
           return;
         }
       }
 
       // If no exact match, look for any Indonesian locales
-      final indonesianLocales = locales.where((l) => 
-        l.localeId.toLowerCase().startsWith('id') || 
-        l.localeId.toLowerCase().startsWith('in') ||
-        l.name.toLowerCase().contains('indonesia') ||
-        l.name.toLowerCase().contains('bahasa')
-      ).toList();
-      
+      final indonesianLocales = locales
+          .where((l) =>
+              l.localeId.toLowerCase().startsWith('id') ||
+              l.localeId.toLowerCase().startsWith('in') ||
+              l.name.toLowerCase().contains('indonesia') ||
+              l.name.toLowerCase().contains('bahasa'))
+          .toList();
+
       if (indonesianLocales.isNotEmpty) {
         _indonesianLocaleId = indonesianLocales.first.localeId;
         if (kDebugMode) {
-          print('✅ Found Indonesian locale: $_indonesianLocaleId - ${indonesianLocales.first.name}');
-          print('All Indonesian locales: ${indonesianLocales.map((l) => '${l.localeId} - ${l.name}').toList()}');
+          log('✅ Found Indonesian locale: $_indonesianLocaleId - ${indonesianLocales.first.name}');
+          log('All Indonesian locales: ${indonesianLocales.map((l) => '${l.localeId} - ${l.name}').toList()}');
         }
       } else {
         // Force set to id-ID as fallback (will use system default if not available)
         _indonesianLocaleId = 'id-ID';
         if (kDebugMode) {
-          print('⚠️ No Indonesian locales found on device. Using fallback: $_indonesianLocaleId');
-          print('💡 Make sure Indonesian language is installed in your device settings.');
+          log('⚠️ No Indonesian locales found on device. Using fallback: $_indonesianLocaleId');
+          log('💡 Make sure Indonesian language is installed in your device settings.');
         }
       }
     } catch (e) {
       _indonesianLocaleId = 'id-ID'; // Fallback
       if (kDebugMode) {
-        print('Error setting Indonesian locale: $e');
-        print('Using fallback locale: $_indonesianLocaleId');
+        log('Error setting Indonesian locale: $e');
+        log('Using fallback locale: $_indonesianLocaleId');
       }
     }
   }
@@ -241,7 +249,7 @@ class TranscribeViewModel extends ChangeNotifier {
       _ttsInitialized = true;
 
       if (kDebugMode) {
-        print('TTS initialized successfully');
+        log('TTS initialized successfully');
       }
     } catch (e) {
       _ttsInitialized = false;
@@ -270,16 +278,16 @@ class TranscribeViewModel extends ChangeNotifier {
       _updateListeningState(true);
 
       if (kDebugMode) {
-        print('🎤 Starting continuous speech recognition...');
+        log('🎤 Starting continuous speech recognition...');
       }
 
       await _speech.listen(
         onResult: (result) {
           _transcribedText = result.recognizedWords;
           notifyListeners();
-          
+
           if (kDebugMode && result.finalResult) {
-            print('📝 Final result: ${result.recognizedWords}');
+            log('📝 Final result: ${result.recognizedWords}');
           }
         },
         listenFor: const Duration(minutes: 10), // Much longer duration
@@ -306,16 +314,16 @@ class TranscribeViewModel extends ChangeNotifier {
       if (_speech.isListening) {
         await _speech.stop();
       }
-      
+
       // Small delay before restarting
       await Future.delayed(const Duration(milliseconds: 100));
-      
+
       if (_shouldContinueListening && !_manualStop) {
         await _performListening();
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error restarting speech recognition: $e');
+        log('Error restarting speech recognition: $e');
       }
     }
   }
@@ -327,7 +335,7 @@ class TranscribeViewModel extends ChangeNotifier {
     _shouldContinueListening = false;
 
     if (kDebugMode) {
-      print('🛑 Manually stopping speech recognition...');
+      log('🛑 Manually stopping speech recognition...');
     }
 
     try {
@@ -406,7 +414,7 @@ class TranscribeViewModel extends ChangeNotifier {
     try {
       await _flutterTts.setLanguage(languageCode);
       if (kDebugMode) {
-        print('TTS language set to: $languageCode');
+        log('TTS language set to: $languageCode');
       }
     } catch (e) {
       _setError('Failed to set TTS language: ${e.toString()}');
@@ -423,7 +431,7 @@ class TranscribeViewModel extends ChangeNotifier {
   void setSpeechLocale(String? localeId) {
     _indonesianLocaleId = localeId;
     if (kDebugMode) {
-      print('Speech locale set to: $localeId');
+      log('Speech locale set to: $localeId');
     }
   }
 
@@ -437,8 +445,8 @@ class TranscribeViewModel extends ChangeNotifier {
     try {
       await _setIndonesianAsDefault();
       if (kDebugMode) {
-        print('🇮🇩 Indonesian language forced as default for speech recognition');
-        print('Current speech locale: $_indonesianLocaleId');
+        log('🇮🇩 Indonesian language forced as default for speech recognition');
+        log('Current speech locale: $_indonesianLocaleId');
       }
     } catch (e) {
       _setError('Failed to set Indonesian language: ${e.toString()}');
@@ -455,7 +463,7 @@ class TranscribeViewModel extends ChangeNotifier {
   Future<void> _cleanup() async {
     _manualStop = true;
     _shouldContinueListening = false;
-    
+
     try {
       if (_isListening) {
         await _speech.stop();
@@ -465,7 +473,7 @@ class TranscribeViewModel extends ChangeNotifier {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Cleanup error: $e');
+        log('Cleanup error: $e');
       }
     }
   }
@@ -476,33 +484,36 @@ class TranscribeViewModel extends ChangeNotifier {
       _setError('Speech recognition not available');
       return;
     }
-    
+
     try {
       final locales = await _speech.locales();
-      final localeInfo = locales.map((l) => '${l.localeId} - ${l.name}').join('\n');
-      
+      final localeInfo =
+          locales.map((l) => '${l.localeId} - ${l.name}').join('\n');
+
       if (kDebugMode) {
-        print('=== Speech Recognition Language Status ===');
-        print('🇮🇩 Indonesian is set as DEFAULT language for voice recognition');
-        print('Current Indonesian locale: $_indonesianLocaleId');
-        print('Language status: ${speechLanguageStatus}');
-        print('Indonesian language configured: ${isIndonesianLanguageSet ? "✅ YES" : "❌ NO"}');
-        print('\n=== Available Speech Locales ===');
-        print(localeInfo);
-        
+        log('=== Speech Recognition Language Status ===');
+        log('🇮🇩 Indonesian is set as DEFAULT language for voice recognition');
+        log('Current Indonesian locale: $_indonesianLocaleId');
+        log('Language status: $speechLanguageStatus');
+        log('Indonesian language configured: ${isIndonesianLanguageSet ? "✅ YES" : "❌ NO"}');
+        log('\n=== Available Speech Locales ===');
+        log(localeInfo);
+
         // Highlight Indonesian locales
-        final indonesianLocales = locales.where((l) => 
-          l.localeId.toLowerCase().startsWith('id') || 
-          l.localeId.toLowerCase().startsWith('in') ||
-          l.name.toLowerCase().contains('indonesia') ||
-          l.name.toLowerCase().contains('bahasa')
-        ).toList();
-        
+        final indonesianLocales = locales
+            .where((l) =>
+                l.localeId.toLowerCase().startsWith('id') ||
+                l.localeId.toLowerCase().startsWith('in') ||
+                l.name.toLowerCase().contains('indonesia') ||
+                l.name.toLowerCase().contains('bahasa'))
+            .toList();
+
         if (indonesianLocales.isNotEmpty) {
-          print('\n🇮🇩 Indonesian locales available:');
+          log('\n🇮🇩 Indonesian locales available:');
           for (final locale in indonesianLocales) {
-            final isActive = locale.localeId == _indonesianLocaleId ? "✅ ACTIVE" : "";
-            print('  • ${locale.localeId} - ${locale.name} $isActive');
+            final isActive =
+                locale.localeId == _indonesianLocaleId ? "✅ ACTIVE" : "";
+            log('  • ${locale.localeId} - ${locale.name} $isActive');
           }
         }
       }

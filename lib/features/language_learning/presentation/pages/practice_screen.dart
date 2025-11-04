@@ -6,7 +6,7 @@ import 'package:tandakita/features/language_learning/presentation/pages/sign_lan
 import 'package:tandakita/features/language_learning/presentation/viewmodels/practice_viewmodel.dart';
 
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({Key? key}) : super(key: key);
+  const PracticeScreen({super.key});
 
   @override
   State<PracticeScreen> createState() => _PracticeScreenState();
@@ -25,7 +25,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.signLanguageWords),
@@ -59,7 +59,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   onChanged: (value) => practiceViewModel.searchWords(value),
                 ),
                 const SizedBox(height: 20),
-                
+
                 // Loading state
                 if (practiceViewModel.isLoading)
                   const Expanded(
@@ -67,7 +67,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       child: CircularProgressIndicator(),
                     ),
                   )
-                // Error state  
+                // Error state
                 else if (practiceViewModel.state == PracticeState.error)
                   Expanded(
                     child: Center(
@@ -96,7 +96,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 else
                   Expanded(
                     child: GridView.builder(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
                         childAspectRatio: 1.5,
                         crossAxisSpacing: 10,
@@ -113,7 +114,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => SignLanguageDetailScreen(word: word),
+                                  builder: (context) =>
+                                      SignLanguageDetailScreen(word: word),
                                 ),
                               );
                             },
@@ -126,7 +128,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                     child: Image.asset(
                                       word.gifPath,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stackTrace) {
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
                                         // Fallback to green background if GIF fails to load
                                         return Container(
                                           color: Colors.green,
@@ -145,7 +148,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                         end: Alignment.bottomCenter,
                                         colors: [
                                           Colors.transparent,
-                                          Colors.black.withOpacity(0.7),
+                                          Colors.black.withValues(alpha: 0.7),
                                         ],
                                       ),
                                     ),
@@ -155,8 +158,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                 Padding(
                                   padding: const EdgeInsets.all(10.0),
                                   child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         word.title,
@@ -211,11 +216,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
           );
         },
         backgroundColor: Colors.blue.shade700,
+        tooltip: l10n.addSignLanguage,
         child: const Icon(
           Icons.add,
           color: Colors.white,
         ),
-        tooltip: l10n.addSignLanguage,
       ),
     );
   }

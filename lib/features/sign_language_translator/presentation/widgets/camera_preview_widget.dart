@@ -10,25 +10,26 @@ class CameraPreviewWidget extends StatelessWidget {
   final String? status;
 
   const CameraPreviewWidget({
-    Key? key,
+    super.key,
     this.cameraController,
     this.currentPrediction,
     this.confidence,
     this.isDetecting = false,
     this.status,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Column(
       children: [
         Expanded(
           child: Stack(
             children: [
               // Camera preview
-              if (cameraController != null && cameraController!.value.isInitialized)
+              if (cameraController != null &&
+                  cameraController!.value.isInitialized)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: AspectRatio(
@@ -50,7 +51,8 @@ class CameraPreviewWidget extends StatelessWidget {
                 ),
 
               // Detection overlay with hand placement guide
-              if (cameraController != null && cameraController!.value.isInitialized) ...[
+              if (cameraController != null &&
+                  cameraController!.value.isInitialized) ...[
                 // Hand placement guide
                 Positioned.fill(
                   child: Center(
@@ -59,7 +61,7 @@ class CameraPreviewWidget extends StatelessWidget {
                       height: 200,
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha: 0.3),
                           width: 2,
                         ),
                         borderRadius: BorderRadius.circular(12),
@@ -68,7 +70,7 @@ class CameraPreviewWidget extends StatelessWidget {
                         child: Text(
                           l10n.placeHandHere,
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.7),
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
@@ -77,7 +79,7 @@ class CameraPreviewWidget extends StatelessWidget {
                     ),
                   ),
                 ),
-                
+
                 // Instructions overlay
                 Positioned(
                   bottom: 12,
@@ -86,7 +88,7 @@ class CameraPreviewWidget extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7),
+                      color: Colors.black.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -106,4 +108,4 @@ class CameraPreviewWidget extends StatelessWidget {
       ],
     );
   }
-} 
+}

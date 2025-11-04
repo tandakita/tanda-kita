@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:math' as math;
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
@@ -49,7 +48,7 @@ class EnhancedTFLiteService {
 
   // Detection parameters
   static const double _defaultConfidenceThreshold = 0.5;
-  static const int _maxResults = 5;
+  // static const int _maxResults = 5;
 
   // Internal state
   Interpreter? _interpreter;
@@ -59,7 +58,7 @@ class EnhancedTFLiteService {
   // Performance tracking
   int _inferencesCount = 0;
   double _averageInferenceTime = 0.0;
-  List<double> _recentInferenceTimes = [];
+  final List<double> _recentInferenceTimes = [];
 
   // Configurable thresholds
   double _confidenceThreshold = _defaultConfidenceThreshold;
@@ -426,6 +425,3 @@ class EnhancedTFLiteService {
     }
   }
 }
-
-
-
