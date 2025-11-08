@@ -109,7 +109,7 @@ class LoginScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton(
-                  onPressed: vm.isLoading
+                  onPressed: vm.isLoading1
                       ? null
                       : () async {
                           await vm.signInWithGoogle();
