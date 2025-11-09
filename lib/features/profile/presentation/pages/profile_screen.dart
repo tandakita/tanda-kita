@@ -1,15 +1,23 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tandakita/features/authentication/presentation/viewmodel/login_viewmodel.dart';
 import 'package:tandakita/features/authentication/presentation/pages/login_screen.dart';
+import 'package:tandakita/features/profile/presentation/pages/edit_profile_page.dart';
+import 'package:tandakita/features/profile/presentation/viewmodel/profile_viewmodel.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
   @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  @override
   Widget build(BuildContext context) {
-    final vm = context.watch<LoginViewModel>();
-    final user = vm.user;
+    final vm = context.watch<ProfileViewModel>();
+    User? user = vm.user;
 
     // Jika user null, redirect ke LoginScreen
     if (user == null) {
@@ -66,9 +74,24 @@ class ProfilePage extends StatelessWidget {
                     ],
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () async {
+                      // Navigate ke EditProfilePage & tunggu hasil user terbaru
+                      final updatedUser = await Navigator.push<User?>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const EditProfilePage(),
+                        ),
+                      );
+
+                      // Jika user diperbarui, rebuild UI
+                      if (updatedUser != null) {
+                        setState(() {
+                          user = updatedUser;
+                        });
+                      }
+                    },
                     child: const Text(
-                      "Ubah foto",
+                      "Edit Profile",
                       style: TextStyle(color: Colors.red),
                     ),
                   ),
@@ -81,7 +104,7 @@ class ProfilePage extends StatelessWidget {
                 children: [
                   const Icon(Icons.email),
                   const SizedBox(width: 8),
-                  Text(user.email ?? "No Email"),
+                  Text(user?.email ?? "No Email"),
                 ],
               ),
               const SizedBox(height: 16),
@@ -142,7 +165,9 @@ class ProfilePage extends StatelessWidget {
 
                             Navigator.pushReplacement(
                               context,
-                              MaterialPageRoute(builder: (_) => LoginScreen()),
+                              MaterialPageRoute(
+                                builder: (_) => LoginScreen(),
+                              ),
                             );
                           }
                         },

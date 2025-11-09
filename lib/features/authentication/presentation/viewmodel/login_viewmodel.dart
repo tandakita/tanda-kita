@@ -83,24 +83,6 @@ class LoginViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> logout() async {
-    _isLoading = true;
-    notifyListeners();
-
-    try {
-      // Firebase sign-out
-      await _firebaseAuth.signOut();
-
-      // Jika menggunakan Google Sign-In juga
-      await _googleSignIn.signOut();
-    } catch (e) {
-      errorMessage = e.toString();
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
   @override
   void dispose() {
     emailController.dispose();

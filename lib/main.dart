@@ -10,14 +10,24 @@ import 'package:tandakita/features/language_learning/presentation/viewmodels/hom
 import 'package:tandakita/features/language_learning/presentation/viewmodels/practice_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/add_sign_language_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/transcribe_viewmodel.dart';
+import 'package:tandakita/features/profile/presentation/viewmodel/profile_viewmodel.dart';
 import 'package:tandakita/features/splash/presentation/pages/splash_screen.dart';
 import 'package:tandakita/firebase_options.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Load environment variables
   ///init firebase core
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await FirebaseAppCheck.instance.activate(
+    androidProvider: AndroidProvider.debug,
+
+    // providerAndroid: AndroidPlayIntegrityProvider(),
+  );
+  await FirebaseAuth.instance.setLanguageCode('id');
+
   await dotenv.load(fileName: ".env");
   runApp(const MyApp());
 }
@@ -47,6 +57,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<LoginViewModel>(
           create: (_) => LoginViewModel(),
+        ),
+        ChangeNotifierProvider<ProfileViewModel>(
+          create: (_) => ProfileViewModel(),
         ),
       ],
       child: Consumer<LanguageSelectionViewModel>(
