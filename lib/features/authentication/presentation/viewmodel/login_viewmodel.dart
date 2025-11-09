@@ -9,8 +9,9 @@ class LoginViewModel extends ChangeNotifier {
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-  bool _isLoading1 = false;
-  bool get isLoading1 => _isLoading1;
+
+  bool _isLoadGoodle = false;
+  bool get isLoadGoogle => _isLoadGoodle;
 
   bool _obscureText = true;
   bool get obscureText => _obscureText;
@@ -61,7 +62,7 @@ class LoginViewModel extends ChangeNotifier {
   /// ✅ Sign in with Google (7.2.0 compatible)
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      _isLoading1 = true;
+      _isLoadGoodle = true;
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
       if (googleUser == null) return null;
 
@@ -78,7 +79,7 @@ class LoginViewModel extends ChangeNotifier {
       log("Google Sign-In Error: $e");
       rethrow;
     } finally {
-      _isLoading1 = false;
+      _isLoadGoodle = false;
       notifyListeners();
     }
   }
