@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:tandakita/features/permission/presentation/pages/permission_screen.dart';
+import 'package:tandakita/features/authentication/presentation/pages/login_screen.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/language_selection_viewmodel.dart';
 
 class LanguageSelectionScreen extends StatelessWidget {
@@ -96,8 +96,7 @@ class LanguageSelectionScreen extends StatelessWidget {
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const PermissionScreen(),
+                                  builder: (context) => LoginScreen(),
                                 ),
                               );
                             },
