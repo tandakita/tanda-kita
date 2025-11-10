@@ -13,19 +13,15 @@ import 'package:tandakita/features/language_learning/presentation/viewmodels/tra
 import 'package:tandakita/features/profile/presentation/viewmodel/profile_viewmodel.dart';
 import 'package:tandakita/features/splash/presentation/pages/splash_screen.dart';
 import 'package:tandakita/firebase_options.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Load environment variables
   ///init firebase core
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await FirebaseAppCheck.instance.activate(
-    androidProvider: AndroidProvider.debug,
-
-    // providerAndroid: AndroidPlayIntegrityProvider(),
-  );
+  await FirebaseAppCheck.instance.activate();
   await FirebaseAuth.instance.setLanguageCode('id');
 
   await dotenv.load(fileName: ".env");
@@ -82,6 +78,7 @@ class MyApp extends StatelessWidget {
             locale: languageViewModel.currentLocale,
 
             theme: ThemeData(
+              scaffoldBackgroundColor: Colors.white,
               appBarTheme: const AppBarTheme(
                 backgroundColor: Colors.white,
                 titleTextStyle: TextStyle(color: Colors.black),
@@ -102,6 +99,9 @@ class MyApp extends StatelessWidget {
               ),
               elevatedButtonTheme: ElevatedButtonThemeData(
                 style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   elevation: 2,
                   textStyle: const TextStyle(
                     fontSize: 16,

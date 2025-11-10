@@ -16,7 +16,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
   @override
   void initState() {
     super.initState();
-    // Initialize the viewmodel after the widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PracticeViewModel>().initializeWords();
     });
@@ -30,16 +29,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
       appBar: AppBar(
         title: Text(l10n.signLanguageWords),
         centerTitle: true,
-        leading: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
-              onPressed: () {
-                Navigator.pop(context);
-              },
-            ),
-          ],
-        ),
       ),
       body: Consumer<PracticeViewModel>(
         builder: (context, practiceViewModel, child) {
@@ -59,148 +48,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   onChanged: (value) => practiceViewModel.searchWords(value),
                 ),
                 const SizedBox(height: 20),
-
-                // Loading state
-                if (practiceViewModel.isLoading)
-                  const Expanded(
-                    child: Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                  )
-                // Error state
-                else if (practiceViewModel.state == PracticeState.error)
-                  Expanded(
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.error_outline,
-                            size: 60,
-                            color: Colors.red.shade400,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            practiceViewModel.errorMessage,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.red.shade600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                // Content state
-                else
-                  Expanded(
-                    child: GridView.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        childAspectRatio: 1.5,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                      ),
-                      itemCount: practiceViewModel.signLanguageWords.length,
-                      itemBuilder: (context, index) {
-                        final word = practiceViewModel.signLanguageWords[index];
-                        return Card(
-                          elevation: 4,
-                          child: InkWell(
-                            onTap: () {
-                              // Navigate to detail screen
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      SignLanguageDetailScreen(word: word),
-                                ),
-                              );
-                            },
-                            child: Stack(
-                              children: [
-                                // GIF background instead of green color
-                                Positioned.fill(
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Image.asset(
-                                      word.gifPath,
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) {
-                                        // Fallback to green background if GIF fails to load
-                                        return Container(
-                                          color: Colors.green,
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                                // Dark overlay for text readability
-                                Positioned.fill(
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(8),
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          Colors.transparent,
-                                          Colors.black.withValues(alpha: 0.7),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                // Text content
-                                Padding(
-                                  padding: const EdgeInsets.all(10.0),
-                                  child: Column(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        word.title,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          shadows: [
-                                            Shadow(
-                                              blurRadius: 2,
-                                              color: Colors.black,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Text(
-                                        word.subtitle,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w400,
-                                          shadows: [
-                                            Shadow(
-                                              blurRadius: 2,
-                                              color: Colors.black,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                Expanded(
+                  child: _buildContent(practiceViewModel),
+                ),
               ],
             ),
           );
@@ -223,5 +73,131 @@ class _PracticeScreenState extends State<PracticeScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildContent(PracticeViewModel viewModel) {
+    switch (viewModel.state) {
+      case PracticeState.loading:
+        return const Center(child: CircularProgressIndicator());
+      case PracticeState.error:
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error_outline, size: 60, color: Colors.red.shade400),
+              const SizedBox(height: 16),
+              Text(
+                viewModel.errorMessage,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, color: Colors.red.shade600),
+              ),
+            ],
+          ),
+        );
+      case PracticeState.loaded:
+      case PracticeState.initial:
+        if (viewModel.signLanguageWords.isEmpty) {
+          return const Center(child: Text('No words found'));
+        }
+        return GridView.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: 1.5,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+          ),
+          itemCount: viewModel.signLanguageWords.length,
+          itemBuilder: (context, index) {
+            final word = viewModel.signLanguageWords[index];
+            return Card(
+              elevation: 4,
+              child: InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          SignLanguageDetailScreen(word: word),
+                    ),
+                  );
+                },
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(
+                          word.gifPath,
+                          fit: BoxFit.cover,
+                          loadingBuilder: (context, child, progress) {
+                            if (progress == null) return child;
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          },
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.green.shade300,
+                              child: const Center(
+                                child: Icon(Icons.error, color: Colors.red),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withValues(alpha: 0.6),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(10.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            word.title,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              shadows: [
+                                Shadow(blurRadius: 2, color: Colors.black),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            word.subtitle,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              shadows: [
+                                Shadow(blurRadius: 2, color: Colors.black),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+    }
   }
 }

@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 class SignLanguageWord {
   final String title;
   final String subtitle;
-  final String gifPath;
-  
+  final String gifPath; // sekarang ini URL dari Firebase
+
   SignLanguageWord({
     required this.title,
     required this.subtitle,
@@ -33,7 +34,6 @@ class PracticeViewModel extends ChangeNotifier {
   String get errorMessage => _errorMessage;
   bool get isLoading => _state == PracticeState.loading;
 
-  // Private methods
   void _setState(PracticeState newState) {
     _state = newState;
     notifyListeners();
@@ -44,123 +44,60 @@ class PracticeViewModel extends ChangeNotifier {
     _setState(PracticeState.error);
   }
 
-  // Initialize sign language words based on available gif files
+  // Load sign language words dari Firebase Storage
   Future<void> initializeWords() async {
     _setState(PracticeState.loading);
-    
-    try {
-      // Define sign language words with their corresponding gif files
-      _signLanguageWords = [
-        SignLanguageWord(
-          title: 'Friday',
-          subtitle: 'Jumat',
-          gifPath: 'assets/gif/FRIDAY.gif',
-        ),
-        SignLanguageWord(
-          title: 'Kiss',
-          subtitle: 'Cium',
-          gifPath: 'assets/gif/KISS.gif',
-        ),
-        SignLanguageWord(
-          title: 'Dizzy',
-          subtitle: 'Pusing',
-          gifPath: 'assets/gif/DIZZY.gif',
-        ),
-        SignLanguageWord(
-          title: 'Overwhelmed',
-          subtitle: 'Kewalahan',
-          gifPath: 'assets/gif/OVERWHELMED.gif',
-        ),
-        SignLanguageWord(
-          title: 'Everything',
-          subtitle: 'Semuanya',
-          gifPath: 'assets/gif/EVERYTHIG.gif',
-        ),
-        SignLanguageWord(
-          title: 'Cool',
-          subtitle: 'Dingin',
-          gifPath: 'assets/gif/COOL.gif',
-        ),
-        SignLanguageWord(
-          title: 'Sorry',
-          subtitle: 'Maaf',
-          gifPath: 'assets/gif/SORRY.gif',
-        ),
-        SignLanguageWord(
-          title: 'Food',
-          subtitle: 'Makanan',
-          gifPath: 'assets/gif/FOOD.gif',
-        ),
-        SignLanguageWord(
-          title: 'You Are Welcome',
-          subtitle: 'Sama-sama',
-          gifPath: 'assets/gif/YOU ARE WELCOME.gif',
-        ),
-        SignLanguageWord(
-          title: 'Fascinated',
-          subtitle: 'Terpesona',
-          gifPath: 'assets/gif/FASCINATED.gif',
-        ),
-        SignLanguageWord(
-          title: 'Touched',
-          subtitle: 'Tersentuh',
-          gifPath: 'assets/gif/TOUCHED.gif',
-        ),
-        SignLanguageWord(
-          title: 'Distracted',
-          subtitle: 'Terganggu',
-          gifPath: 'assets/gif/DISTRACTED.gif',
-        ),
-        SignLanguageWord(
-          title: 'Need',
-          subtitle: 'Butuh',
-          gifPath: 'assets/gif/NEED.gif',
-        ),
-        SignLanguageWord(
-          title: 'Thirsty',
-          subtitle: 'Haus',
-          gifPath: 'assets/gif/THIRSTY.gif',
-        ),
-        SignLanguageWord(
-          title: 'See You Later',
-          subtitle: 'Sampai Jumpa',
-          gifPath: 'assets/gif/SEE YOU LATER.gif',
-        ),
-      ];
 
-      // Initialize filtered words with all words
+    try {
+      final storageRef =
+          FirebaseStorage.instance.ref().child('sign_language_gifs');
+      final ListResult result = await storageRef.listAll();
+
+      List<SignLanguageWord> firebaseWords = [];
+
+      for (final item in result.items) {
+        final url = await item.getDownloadURL();
+        final title = item.name.split('.').first; // nama file tanpa extension
+        firebaseWords.add(SignLanguageWord(
+          title: title,
+          subtitle: title, // bisa diubah sesuai mapping nama -> subtitle
+          gifPath: url,
+        ));
+      }
+
+      _signLanguageWords = firebaseWords;
       _filteredWords = List.from(_signLanguageWords);
-      
+
       _setState(PracticeState.loaded);
-      
+
       if (kDebugMode) {
-        print('Loaded ${_signLanguageWords.length} sign language words');
+        print(
+            'Loaded ${_signLanguageWords.length} sign language words from Firebase');
       }
     } catch (e) {
-      _setError('Failed to load sign language words: $e');
+      _setError('Failed to load sign language words from Firebase: $e');
       if (kDebugMode) {
-        print('Error loading words: $e');
+        print('Error loading words from Firebase: $e');
       }
     }
   }
 
-  // Search functionality
   void searchWords(String query) {
     _searchQuery = query;
-    
+
     if (query.isEmpty) {
       _filteredWords = List.from(_signLanguageWords);
     } else {
-      _filteredWords = _signLanguageWords.where((word) =>
-        word.title.toLowerCase().contains(query.toLowerCase()) ||
-        word.subtitle.toLowerCase().contains(query.toLowerCase())
-      ).toList();
+      _filteredWords = _signLanguageWords
+          .where((word) =>
+              word.title.toLowerCase().contains(query.toLowerCase()) ||
+              word.subtitle.toLowerCase().contains(query.toLowerCase()))
+          .toList();
     }
-    
+
     notifyListeners();
   }
 
-  // Reset state
   void resetState() {
     _state = PracticeState.initial;
     _signLanguageWords.clear();
@@ -169,4 +106,4 @@ class PracticeViewModel extends ChangeNotifier {
     _errorMessage = '';
     notifyListeners();
   }
-} 
+}

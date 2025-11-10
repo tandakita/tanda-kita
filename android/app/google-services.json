@@ -29,6 +29,13 @@
             {
               "client_id": "426509679731-0fkhjog55nnfu74mom2pkm4jboo403t6.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "426509679731-s7entmksqbkcj5plkjcmvj02kb9lblf4.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterTfliteApp"
+              }
             }
           ]
         }

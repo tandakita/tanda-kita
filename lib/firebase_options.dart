@@ -66,4 +66,5 @@ class DefaultFirebaseOptions {
     iosClientId: '426509679731-s7entmksqbkcj5plkjcmvj02kb9lblf4.apps.googleusercontent.com',
     iosBundleId: 'com.example.flutterTfliteApp',
   );
+
 }

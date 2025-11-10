@@ -18,7 +18,6 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
   @override
   void initState() {
     super.initState();
-    // Reset viewmodel state when screen opens
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AddSignLanguageViewModel>().resetState();
     });
@@ -35,6 +34,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -51,11 +51,10 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
       ),
       body: Consumer<AddSignLanguageViewModel>(
         builder: (context, viewModel, child) {
-          // Listen to state changes for navigation
           if (viewModel.state == AddSignLanguageState.saved) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
+                const SnackBar(
                   content: Text('Sign language word saved successfully!'),
                   backgroundColor: Colors.green,
                 ),
@@ -64,14 +63,12 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
             });
           }
 
-          return Padding(
+          return SingleChildScrollView(
             padding: const EdgeInsets.all(20.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 20),
-
-                // GIF Upload Area
                 GestureDetector(
                   onTap: viewModel.isLoading
                       ? null
@@ -93,10 +90,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                         : _buildGifPlaceholder(l10n, viewModel),
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
-                // How to create GIF link
                 Align(
                   alignment: Alignment.centerRight,
                   child: InkWell(
@@ -114,10 +108,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-
-                // Description Input
                 Container(
                   height: 55,
                   decoration: BoxDecoration(
@@ -139,16 +130,13 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                         ),
                         onChanged: (value) {
                           viewModel.updateDescription(value);
-                          setState(() {}); // Update border color
+                          setState(() {});
                         },
                       ),
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-
-                // Error message
                 if (viewModel.state == AddSignLanguageState.error)
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -170,10 +158,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                       ],
                     ),
                   ),
-
-                const Spacer(),
-
-                // Save Button
+                const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -208,7 +193,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                           ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 40),
               ],
             ),
           );
@@ -220,7 +205,6 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
   Widget _buildSelectedGifDisplay(AddSignLanguageViewModel viewModel) {
     return Stack(
       children: [
-        // GIF Display
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
           child: SizedBox(
@@ -235,16 +219,11 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.error_outline,
-                        size: 40,
-                        color: Colors.red.shade400,
-                      ),
+                      Icon(Icons.error_outline,
+                          size: 40, color: Colors.red.shade400),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Failed to load GIF',
-                        style: TextStyle(color: Colors.red),
-                      ),
+                      const Text('Failed to load GIF',
+                          style: TextStyle(color: Colors.red)),
                     ],
                   ),
                 );
@@ -252,8 +231,6 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
             ),
           ),
         ),
-
-        // Remove button
         Positioned(
           top: 8,
           right: 8,
@@ -261,20 +238,14 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
             onTap: () => viewModel.removeSelectedFile(),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.8),
+                color: Colors.red.withOpacity(0.8),
                 borderRadius: BorderRadius.circular(20),
               ),
               padding: const EdgeInsets.all(4),
-              child: const Icon(
-                Icons.close,
-                color: Colors.white,
-                size: 20,
-              ),
+              child: const Icon(Icons.close, color: Colors.white, size: 20),
             ),
           ),
         ),
-
-        // File name overlay
         Positioned(
           bottom: 0,
           left: 0,
@@ -286,7 +257,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.transparent,
-                  Colors.black.withValues(alpha: 0.7),
+                  Colors.black.withOpacity(0.7),
                 ],
               ),
             ),
@@ -318,27 +289,15 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
               const SizedBox(height: 16),
               Text(
                 'Selecting file...',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey.shade600,
-                ),
+                style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
               ),
             ],
           )
         else ...[
-          Icon(
-            Icons.gif_box,
-            size: 60,
-            color: Colors.grey.shade400,
-          ),
+          Icon(Icons.gif_box, size: 60, color: Colors.grey.shade400),
           const SizedBox(height: 10),
-          Text(
-            l10n.uploadGif,
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey.shade600,
-            ),
-          ),
+          Text(l10n.uploadGif,
+              style: TextStyle(fontSize: 16, color: Colors.grey.shade600)),
           const SizedBox(height: 10),
           ElevatedButton(
             onPressed: () => viewModel.selectGifFile(),
@@ -348,10 +307,8 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: Text(
-              l10n.selectGifFile,
-              style: const TextStyle(color: Colors.white),
-            ),
+            child: Text(l10n.selectGifFile,
+                style: const TextStyle(color: Colors.white)),
           ),
         ],
       ],

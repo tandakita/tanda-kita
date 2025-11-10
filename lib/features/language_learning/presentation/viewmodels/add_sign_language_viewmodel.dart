@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 enum AddSignLanguageState {
   initial,
@@ -17,6 +19,9 @@ class AddSignLanguageViewModel extends ChangeNotifier {
   File? _selectedGifFile;
   String _selectedFileName = '';
   String _errorMessage = '';
+
+  // Firestore collection name
+  final String _collectionName = 'sign_language_words';
 
   // Getters
   AddSignLanguageState get state => _state;
@@ -48,21 +53,18 @@ class AddSignLanguageViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Select GIF file from gallery/file manager
+  // Select GIF file from gallery
   Future<void> selectGifFile() async {
     _setState(AddSignLanguageState.loadingFilePicker);
 
     try {
       final ImagePicker picker = ImagePicker();
-
-      // Show dialog to choose source
       final XFile? selectedFile = await picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 100,
       );
 
       if (selectedFile != null) {
-        // Check if the file is a GIF
         if (selectedFile.name.toLowerCase().endsWith('.gif')) {
           _selectedGifFile = File(selectedFile.path);
           _selectedFileName = selectedFile.name;
@@ -75,7 +77,6 @@ class AddSignLanguageViewModel extends ChangeNotifier {
           _setError('Please select a GIF file only');
         }
       } else {
-        // User cancelled the picker
         _setState(AddSignLanguageState.initial);
       }
     } catch (e) {
@@ -93,25 +94,35 @@ class AddSignLanguageViewModel extends ChangeNotifier {
     _setState(AddSignLanguageState.initial);
   }
 
-  // Save sign language word
+  // Save GIF to Firebase Storage and metadata to Firestore
   Future<void> saveSignLanguageWord() async {
     if (!isValid) return;
 
     _setState(AddSignLanguageState.saving);
 
     try {
-      // This could involve:
-      // 1. Copying the GIF file to app's asset directory
-      // 2. Saving the word data to local storage/database
-      // 3. Updating the practice screen data
+      // Upload GIF to Firebase Storage
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('sign_language_gifs')
+          .child('${DateTime.now().millisecondsSinceEpoch}.gif');
 
-      await Future.delayed(
-          const Duration(seconds: 2)); // Simulate save operation
+      final uploadTask = storageRef.putFile(_selectedGifFile!);
+
+      final snapshot = await uploadTask.whenComplete(() {});
+      final gifUrl = await snapshot.ref.getDownloadURL();
+
+      // Save metadata to Firestore
+      await FirebaseFirestore.instance.collection(_collectionName).add({
+        'description': _description.trim(),
+        'gifUrl': gifUrl,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
       _setState(AddSignLanguageState.saved);
 
       if (kDebugMode) {
-        print('Sign language word saved: $_description');
+        print('Sign language word saved: $_description with URL: $gifUrl');
       }
     } catch (e) {
       _setError('Failed to save sign language word: $e');
