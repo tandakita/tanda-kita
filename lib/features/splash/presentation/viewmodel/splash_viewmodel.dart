@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:tandakita/features/authentication/presentation/pages/login_screen.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/home_screen.dart';
-import 'package:tandakita/features/language_learning/presentation/pages/language_selection_screen.dart';
 
 class SplashViewModel {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -18,7 +18,7 @@ class SplashViewModel {
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const LanguageSelectionScreen()),
+        MaterialPageRoute(builder: (_) => LoginScreen()),
       );
     }
   }

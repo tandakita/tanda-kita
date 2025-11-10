@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tandakita/features/authentication/presentation/viewmodel/login_viewmodel.dart';
 import 'package:tandakita/features/authentication/presentation/pages/login_screen.dart';
+import 'package:tandakita/features/language_learning/presentation/pages/language_selection_screen.dart';
 import 'package:tandakita/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:tandakita/features/profile/presentation/viewmodel/profile_viewmodel.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -16,6 +18,7 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final vm = context.watch<ProfileViewModel>();
     User? user = vm.user;
 
@@ -114,15 +117,27 @@ class _ProfilePageState extends State<ProfilePage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
-                    children: const [
+                    children: [
                       Icon(Icons.language),
                       SizedBox(width: 8),
-                      Text("Bahasa"),
+                      Text(l10n.languageSelection == "Pilih Bahasa"
+                          ? l10n.indonesian
+                          : l10n.english),
                     ],
                   ),
-                  const Text(
-                    "Bahasa Indonesia",
-                    style: TextStyle(color: Colors.red),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push<User?>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LanguageSelectionScreen(),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      l10n.languageSelection,
+                      style: TextStyle(color: Colors.red),
+                    ),
                   ),
                 ],
               ),
