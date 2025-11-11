@@ -95,7 +95,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       }
                     },
                     child: const Text(
-                      "Edit Profile",
+                      "Edit",
                       style: TextStyle(color: Colors.red),
                     ),
                   ),
