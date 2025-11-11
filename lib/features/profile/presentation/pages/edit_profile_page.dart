@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:tandakita/features/profile/presentation/viewmodel/profile_viewmodel.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -39,7 +40,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 onTap: () async {
                   final img = await viewModel.pickImage(fromCamera: true);
                   if (img != null) setState(() => _image = img);
-
                   if (mounted) Navigator.pop(context);
                 },
               ),
@@ -85,6 +85,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return ChangeNotifierProvider(
       create: (_) => ProfileViewModel(),
       builder: (context, _) {
@@ -96,17 +98,24 @@ class _EditProfilePageState extends State<EditProfilePage> {
           appBar: AppBar(title: const Text('Edit Profil')),
           body: Stack(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(20),
+              SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  20,
+                  20,
+                  20 + MediaQuery.of(context).viewInsets.bottom,
+                ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     GestureDetector(
                       onTap: () => _pickImage(viewModel),
                       child: Stack(
                         children: [
                           Container(
-                            width: MediaQuery.of(context).size.width,
-                            height: MediaQuery.of(context).size.width,
+                            width: double.infinity,
+                            height: MediaQuery.of(context).size.width * 0.8,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(16),
                               color: Colors.grey[300],
@@ -142,7 +151,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     TextField(
                       controller: _nameController,
                       decoration: const InputDecoration(
-                        labelText: 'Nama',
+                        labelText: 'Name',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -152,7 +161,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           ? null
                           : () => _saveProfile(viewModel),
                       icon: const Icon(Icons.save),
-                      label: const Text('Simpan Perubahan'),
+                      label: Text(l10n.save),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF1A2E47),
                         foregroundColor: Colors.white,
