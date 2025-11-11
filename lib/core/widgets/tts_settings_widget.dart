@@ -19,6 +19,7 @@ class _TtsSettingsWidgetState extends State<TtsSettingsWidget> {
 
   List<String> _languages = ["id-ID", "en-US", "en-GB"];
   List<Map<String, String>> _voices = [];
+  List<Map<String, String>> get voices => _voices;
 
   @override
   void initState() {

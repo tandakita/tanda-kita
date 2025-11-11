@@ -23,9 +23,9 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
   final TtsService _ttsService = TtsService();
   late TensorFlowIntegrationService _tensorFlowService;
   bool _isCameraInitialized = false;
-  bool _isDetecting = false;
-  String _currentPrediction = '';
-  double _currentConfidence = 0.0;
+  bool isDetecting = false;
+  String currentPrediction = '';
+  double currentConfidence = 0.0;
   bool _isPaused = false;
 
   @override
@@ -89,9 +89,9 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
       if (detectedSign != null) {
         // Update UI state
         setState(() {
-          _currentPrediction = detectedSign.letter;
-          _currentConfidence = detectedSign.confidence;
-          _isDetecting = true;
+          currentPrediction = detectedSign.letter;
+          currentConfidence = detectedSign.confidence;
+          isDetecting = true;
         });
 
         // Send to BLoC
@@ -104,9 +104,9 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
             );
       } else {
         setState(() {
-          _currentPrediction = '';
-          _currentConfidence = 0.0;
-          _isDetecting = false;
+          currentPrediction = '';
+          currentConfidence = 0.0;
+          isDetecting = false;
         });
       }
     } catch (e) {
