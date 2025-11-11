@@ -93,6 +93,7 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
           currentConfidence = detectedSign.confidence;
           isDetecting = true;
         });
+        if (!mounted) return;
 
         // Send to BLoC
         context.read<TranslatorBloc>().add(

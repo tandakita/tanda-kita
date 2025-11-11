@@ -25,6 +25,7 @@ class _ProfilePageState extends State<ProfilePage> {
     // Jika user null, redirect ke LoginScreen
     if (user == null) {
       Future.microtask(() {
+        if (!context.mounted) return;
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(

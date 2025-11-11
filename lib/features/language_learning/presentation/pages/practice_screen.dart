@@ -132,7 +132,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                               end: Alignment.bottomCenter,
                                               colors: [
                                                 Colors.transparent,
-                                                Colors.black.withOpacity(0.7),
+                                                Colors.black
+                                                    .withValues(alpha: 0.7),
                                               ],
                                             ),
                                           ),

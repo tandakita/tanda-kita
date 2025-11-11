@@ -30,27 +30,30 @@ class _SignLanguageInterpreterScreenState
 
     try {
       final result = await _geminiService.interpretSignLanguage(image);
+
+      if (!mounted) return; // pastikan widget masih aktif
+
       setState(() {
         if (result.isNotEmpty) {
-          // Add the candidate to history
           _interpretationHistory.add(result);
-
-          // Update overall result by joining all history
           _overallResult = _interpretationHistory.join(' ');
-
-          // Set the candidate as the latest result
           _candidateInterpretation = result;
         }
       });
     } catch (e) {
       debugPrint('Error processing image: $e');
+
+      if (!mounted) return; // pastikan widget masih aktif
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Error processing image')),
       );
     } finally {
-      setState(() {
-        _isProcessing = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+      }
     }
   }
 
@@ -63,6 +66,7 @@ class _SignLanguageInterpreterScreenState
       debugPrint('Summary generated: $summary');
     } catch (e) {
       debugPrint('Error generating summary: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Error generating summary')),
       );

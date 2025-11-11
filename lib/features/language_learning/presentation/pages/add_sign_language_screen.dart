@@ -238,7 +238,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
             onTap: () => viewModel.removeSelectedFile(),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.8),
+                color: Colors.red.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(20),
               ),
               padding: const EdgeInsets.all(4),
@@ -257,7 +257,7 @@ class _AddSignLanguageWordScreenState extends State<AddSignLanguageWordScreen> {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.transparent,
-                  Colors.black.withOpacity(0.7),
+                  Colors.black.withValues(alpha: 0.7),
                 ],
               ),
             ),

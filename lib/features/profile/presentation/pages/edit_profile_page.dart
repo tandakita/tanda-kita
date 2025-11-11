@@ -39,6 +39,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 onTap: () async {
                   final img = await viewModel.pickImage(fromCamera: true);
                   if (img != null) setState(() => _image = img);
+
                   if (mounted) Navigator.pop(context);
                 },
               ),
@@ -75,6 +76,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     if (updatedUser != null && mounted) {
       Navigator.pop(context, updatedUser);
     } else if (viewModel.errorMessage != null) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(viewModel.errorMessage!)),
       );
