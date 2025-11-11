@@ -4,10 +4,7 @@ import 'package:tandakita/features/language_learning/presentation/viewmodels/pra
 class SignLanguageDetailScreen extends StatelessWidget {
   final SignLanguageWord word;
 
-  const SignLanguageDetailScreen({
-    super.key,
-    required this.word,
-  });
+  const SignLanguageDetailScreen({super.key, required this.word});
 
   @override
   Widget build(BuildContext context) {
@@ -15,21 +12,16 @@ class SignLanguageDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(word.title),
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Title and subtitle
             Card(
               elevation: 4,
               child: Padding(
-                padding: const EdgeInsets.all(20.0),
+                padding: const EdgeInsets.all(20),
                 child: Column(
                   children: [
                     Text(
@@ -42,7 +34,7 @@ class SignLanguageDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      word.subtitle,
+                      word.subtitle.isEmpty ? '-' : word.subtitle,
                       style: TextStyle(
                         fontSize: 18,
                         color: Colors.grey.shade600,
@@ -53,15 +45,16 @@ class SignLanguageDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
+
             const SizedBox(height: 20),
 
-            // GIF display
+            // GIF preview
             Expanded(
               child: Card(
                 elevation: 4,
                 child: Container(
+                  padding: const EdgeInsets.all(16),
                   width: double.infinity,
-                  padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
                       Text(
@@ -73,49 +66,19 @@ class SignLanguageDetailScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-
-                      // GIF Container
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Colors.grey.shade300,
-                              width: 2,
-                            ),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Image.asset(
-                              word.gifPath,
-                              fit: BoxFit.contain,
-                              width: double.infinity,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  height: 300,
-                                  color: Colors.grey.shade200,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.error_outline,
-                                        size: 60,
-                                        color: Colors.grey.shade500,
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Text(
-                                        'GIF not available',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          color: Colors.grey.shade600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: word.gifUrl.isNotEmpty &&
+                                  word.gifUrl.startsWith('http')
+                              ? Image.network(
+                                  word.gifUrl,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return _buildErrorPlaceholder();
+                                  },
+                                )
+                              : _buildErrorPlaceholder(),
                         ),
                       ),
                     ],
@@ -126,26 +89,19 @@ class SignLanguageDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Practice instruction
+            // Instruction
             Card(
               color: Colors.blue.shade50,
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.lightbulb_outline,
-                      color: Colors.blue.shade700,
-                      size: 24,
-                    ),
+                    Icon(Icons.lightbulb_outline, color: Colors.blue.shade700),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Watch the demonstration and practice the sign language gesture for "${word.title}"',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.blue.shade700,
-                        ),
+                        'Watch the demonstration and practice the gesture for "${word.title}".',
+                        style: TextStyle(color: Colors.blue.shade700),
                       ),
                     ),
                   ],
@@ -154,6 +110,23 @@ class SignLanguageDetailScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildErrorPlaceholder() {
+    return Container(
+      color: Colors.grey.shade200,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, size: 60, color: Colors.grey.shade500),
+          const SizedBox(height: 8),
+          Text(
+            'GIF not available',
+            style: TextStyle(color: Colors.grey.shade600),
+          ),
+        ],
       ),
     );
   }

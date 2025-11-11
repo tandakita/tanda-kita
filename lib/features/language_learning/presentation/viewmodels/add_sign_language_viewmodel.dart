@@ -16,7 +16,8 @@ enum AddSignLanguageState {
 
 class AddSignLanguageViewModel extends ChangeNotifier {
   AddSignLanguageState _state = AddSignLanguageState.initial;
-  String _description = '';
+  String _subtitle = '';
+  final String _title = '';
   File? _selectedGifFile;
   String _selectedFileName = '';
   String _errorMessage = '';
@@ -26,7 +27,8 @@ class AddSignLanguageViewModel extends ChangeNotifier {
 
   // Getters
   AddSignLanguageState get state => _state;
-  String get description => _description;
+  String get subtitle => _subtitle;
+  String get title => _title;
   File? get selectedGifFile => _selectedGifFile;
   String get selectedFileName => _selectedFileName;
   String get errorMessage => _errorMessage;
@@ -37,8 +39,7 @@ class AddSignLanguageViewModel extends ChangeNotifier {
 
   bool get hasSelectedFile => _selectedGifFile != null;
 
-  bool get isValid =>
-      _description.trim().isNotEmpty && _selectedGifFile != null;
+  bool get isValid => _subtitle.trim().isNotEmpty && _selectedGifFile != null;
 
   // ===== PRIVATE METHODS =====
   void _setState(AddSignLanguageState newState) {
@@ -53,7 +54,7 @@ class AddSignLanguageViewModel extends ChangeNotifier {
 
   // ===== DESCRIPTION =====
   void updateDescription(String description) {
-    _description = description;
+    _subtitle = description;
     notifyListeners();
   }
 
@@ -123,7 +124,8 @@ class AddSignLanguageViewModel extends ChangeNotifier {
 
       // Save metadata to Firestore
       await FirebaseFirestore.instance.collection(_collectionName).add({
-        'description': _description.trim(),
+        'title': _title.trim(),
+        'subtitle': _subtitle.trim(),
         'gifUrl': gifUrl,
         'createdBy': user.uid,
         'createdAt': FieldValue.serverTimestamp(),
@@ -132,7 +134,7 @@ class AddSignLanguageViewModel extends ChangeNotifier {
       _setState(AddSignLanguageState.saved);
 
       if (kDebugMode) {
-        print('✅ Sign language saved: $_description');
+        print('✅ Sign language saved: $_subtitle');
         print('🌐 GIF URL: $gifUrl');
       }
     } catch (e) {
@@ -144,7 +146,7 @@ class AddSignLanguageViewModel extends ChangeNotifier {
   // ===== RESET =====
   void resetState() {
     _state = AddSignLanguageState.initial;
-    _description = '';
+    _subtitle = '';
     _selectedGifFile = null;
     _selectedFileName = '';
     _errorMessage = '';

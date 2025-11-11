@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:tandakita/features/language_learning/presentation/pages/add_sign_language_screen.dart';
-import 'package:tandakita/features/language_learning/presentation/pages/sign_language_detail_screen.dart';
-import 'package:tandakita/features/language_learning/presentation/viewmodels/practice_viewmodel.dart';
+import '../viewmodels/practice_viewmodel.dart';
+import 'sign_language_detail_screen.dart';
+import 'add_sign_language_screen.dart';
 
 class PracticeScreen extends StatefulWidget {
   const PracticeScreen({super.key});
@@ -29,9 +29,35 @@ class _PracticeScreenState extends State<PracticeScreen> {
       appBar: AppBar(
         title: Text(l10n.signLanguageWords),
         centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       body: Consumer<PracticeViewModel>(
-        builder: (context, practiceViewModel, child) {
+        builder: (context, viewModel, child) {
+          if (viewModel.isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (viewModel.state == PracticeState.error) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline,
+                      size: 60, color: Colors.red.shade400),
+                  const SizedBox(height: 16),
+                  Text(
+                    viewModel.errorMessage,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16, color: Colors.red.shade600),
+                  ),
+                ],
+              ),
+            );
+          }
+
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: Column(
@@ -45,11 +71,115 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  onChanged: (value) => practiceViewModel.searchWords(value),
+                  onChanged: viewModel.searchWords,
                 ),
                 const SizedBox(height: 20),
                 Expanded(
-                  child: _buildContent(practiceViewModel),
+                  child: viewModel.signLanguageWords.isEmpty
+                      ? const Center(
+                          child: Text('No sign language words found.'))
+                      : GridView.builder(
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            childAspectRatio: 1.5,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                          ),
+                          itemCount: viewModel.signLanguageWords.length,
+                          itemBuilder: (context, index) {
+                            final word = viewModel.signLanguageWords[index];
+                            return Card(
+                              elevation: 4,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: InkWell(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        SignLanguageDetailScreen(word: word),
+                                  ),
+                                ),
+                                child: Stack(
+                                  children: [
+                                    Positioned.fill(
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.network(
+                                          word.gifUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) {
+                                            return Container(
+                                              color: Colors.green,
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned.fill(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              Colors.transparent,
+                                              Colors.black.withOpacity(0.7),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(10.0),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            word.title,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                              shadows: [
+                                                Shadow(
+                                                  blurRadius: 2,
+                                                  color: Colors.black,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Text(
+                                            word.subtitle,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w400,
+                                              shadows: [
+                                                Shadow(
+                                                  blurRadius: 2,
+                                                  color: Colors.black,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
@@ -57,147 +187,18 @@ class _PracticeScreenState extends State<PracticeScreen> {
         },
       ),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.blue.shade700,
+        tooltip: l10n.addSignLanguage,
         onPressed: () {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => const AddSignLanguageWordScreen(),
+              builder: (_) => const AddSignLanguageWordScreen(),
             ),
           );
         },
-        backgroundColor: Colors.blue.shade700,
-        tooltip: l10n.addSignLanguage,
-        child: const Icon(
-          Icons.add,
-          color: Colors.white,
-        ),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
-  }
-
-  Widget _buildContent(PracticeViewModel viewModel) {
-    switch (viewModel.state) {
-      case PracticeState.loading:
-        return const Center(child: CircularProgressIndicator());
-      case PracticeState.error:
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.error_outline, size: 60, color: Colors.red.shade400),
-              const SizedBox(height: 16),
-              Text(
-                viewModel.errorMessage,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: Colors.red.shade600),
-              ),
-            ],
-          ),
-        );
-      case PracticeState.loaded:
-      case PracticeState.initial:
-        if (viewModel.signLanguageWords.isEmpty) {
-          return const Center(child: Text('No words found'));
-        }
-        return GridView.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 1.5,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-          ),
-          itemCount: viewModel.signLanguageWords.length,
-          itemBuilder: (context, index) {
-            final word = viewModel.signLanguageWords[index];
-            return Card(
-              elevation: 4,
-              child: InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          SignLanguageDetailScreen(word: word),
-                    ),
-                  );
-                },
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          word.gifPath,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, progress) {
-                            if (progress == null) return child;
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          },
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: Colors.green.shade300,
-                              child: const Center(
-                                child: Icon(Icons.error, color: Colors.red),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.6),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(10.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            word.title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              shadows: [
-                                Shadow(blurRadius: 2, color: Colors.black),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            word.subtitle,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              shadows: [
-                                Shadow(blurRadius: 2, color: Colors.black),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-    }
   }
 }
