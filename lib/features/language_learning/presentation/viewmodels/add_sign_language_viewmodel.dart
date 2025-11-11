@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 enum AddSignLanguageState {
   initial,
@@ -29,14 +30,17 @@ class AddSignLanguageViewModel extends ChangeNotifier {
   File? get selectedGifFile => _selectedGifFile;
   String get selectedFileName => _selectedFileName;
   String get errorMessage => _errorMessage;
+
   bool get isLoading =>
       _state == AddSignLanguageState.loadingFilePicker ||
       _state == AddSignLanguageState.saving;
+
   bool get hasSelectedFile => _selectedGifFile != null;
+
   bool get isValid =>
       _description.trim().isNotEmpty && _selectedGifFile != null;
 
-  // Private methods
+  // ===== PRIVATE METHODS =====
   void _setState(AddSignLanguageState newState) {
     _state = newState;
     notifyListeners();
@@ -47,13 +51,13 @@ class AddSignLanguageViewModel extends ChangeNotifier {
     _setState(AddSignLanguageState.error);
   }
 
-  // Update description
+  // ===== DESCRIPTION =====
   void updateDescription(String description) {
     _description = description;
     notifyListeners();
   }
 
-  // Select GIF file from gallery
+  // ===== FILE PICKER =====
   Future<void> selectGifFile() async {
     _setState(AddSignLanguageState.loadingFilePicker);
 
@@ -71,7 +75,7 @@ class AddSignLanguageViewModel extends ChangeNotifier {
           _setState(AddSignLanguageState.fileSelected);
 
           if (kDebugMode) {
-            print('Selected GIF file: $_selectedFileName');
+            print('✅ Selected GIF file: $_selectedFileName');
           }
         } else {
           _setError('Please select a GIF file only');
@@ -81,34 +85,39 @@ class AddSignLanguageViewModel extends ChangeNotifier {
       }
     } catch (e) {
       _setError('Failed to select file: $e');
-      if (kDebugMode) {
-        print('Error selecting file: $e');
-      }
+      if (kDebugMode) print('❌ Error selecting file: $e');
     }
   }
 
-  // Remove selected file
+  // ===== REMOVE FILE =====
   void removeSelectedFile() {
     _selectedGifFile = null;
     _selectedFileName = '';
     _setState(AddSignLanguageState.initial);
   }
 
-  // Save GIF to Firebase Storage and metadata to Firestore
+  // ===== SAVE TO FIREBASE =====
   Future<void> saveSignLanguageWord() async {
-    if (!isValid) return;
+    if (!isValid) {
+      _setError('Description or GIF file missing.');
+      return;
+    }
 
     _setState(AddSignLanguageState.saving);
 
     try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        _setError('User not logged in.');
+        return;
+      }
+
       // Upload GIF to Firebase Storage
-      final storageRef = FirebaseStorage.instance
-          .ref()
-          .child('sign_language_gifs')
-          .child('${DateTime.now().millisecondsSinceEpoch}.gif');
+      final fileName = '${DateTime.now().millisecondsSinceEpoch}.gif';
+      final storageRef =
+          FirebaseStorage.instance.ref().child('sign_language_gifs/$fileName');
 
       final uploadTask = storageRef.putFile(_selectedGifFile!);
-
       final snapshot = await uploadTask.whenComplete(() {});
       final gifUrl = await snapshot.ref.getDownloadURL();
 
@@ -116,23 +125,23 @@ class AddSignLanguageViewModel extends ChangeNotifier {
       await FirebaseFirestore.instance.collection(_collectionName).add({
         'description': _description.trim(),
         'gifUrl': gifUrl,
+        'createdBy': user.uid,
         'createdAt': FieldValue.serverTimestamp(),
       });
 
       _setState(AddSignLanguageState.saved);
 
       if (kDebugMode) {
-        print('Sign language word saved: $_description with URL: $gifUrl');
+        print('✅ Sign language saved: $_description');
+        print('🌐 GIF URL: $gifUrl');
       }
     } catch (e) {
       _setError('Failed to save sign language word: $e');
-      if (kDebugMode) {
-        print('Error saving: $e');
-      }
+      if (kDebugMode) print('❌ Error saving: $e');
     }
   }
 
-  // Reset state
+  // ===== RESET =====
   void resetState() {
     _state = AddSignLanguageState.initial;
     _description = '';
