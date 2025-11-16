@@ -55,5 +55,4 @@ flutter:
     - assets/
     - assets/add_gif/
     - assets/images/
-    - assets/gif/
     - .env
