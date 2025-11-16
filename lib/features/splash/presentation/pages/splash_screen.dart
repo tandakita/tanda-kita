@@ -36,7 +36,13 @@ class _SplashScreenState extends State<SplashScreen> {
                 color: Color(0xFF1A3A59),
               ),
             ),
-            const SizedBox(height: 60),
+            const SizedBox(height: 8),
+            Image.asset(
+              'assets/images/ok.png',
+              width: 200,
+              height: 200,
+            ),
+            const SizedBox(height: 32),
             Text(
               l10n.welcome,
               style: const TextStyle(
