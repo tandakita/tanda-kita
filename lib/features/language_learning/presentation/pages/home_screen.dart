@@ -181,26 +181,24 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       floatingActionButton: Consumer<HomeViewModel>(
-        builder: (context, homeViewModel, child) {
+        builder: (context, vm, _) {
+          final isInterpreting = vm.isInterpreting;
+          final label = isInterpreting ? 'Stop' : 'Start';
+          final icon =
+              isInterpreting ? Icons.stop_circle : Icons.play_circle_fill;
+          final color = isInterpreting ? Colors.red[400] : Colors.blue[600];
+
           return FloatingActionButton.extended(
-            onPressed:
-                homeViewModel.isReady ? homeViewModel.toggleInterpreting : null,
-            icon: Icon(
-              homeViewModel.isInterpreting
-                  ? Icons.stop_circle
-                  : Icons.play_circle_fill,
-              size: 28,
-            ),
+            onPressed: vm.isReady ? vm.toggleInterpreting : null,
+            icon: Icon(icon, size: 28),
             label: Text(
-              homeViewModel.isInterpreting ? 'Stop' : 'Start',
+              label,
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            backgroundColor: homeViewModel.isInterpreting
-                ? Colors.red[400]
-                : Colors.blue[600],
+            backgroundColor: color,
             elevation: 4,
           );
         },

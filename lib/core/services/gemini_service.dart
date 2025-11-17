@@ -7,7 +7,7 @@ class GeminiService {
   late final GenerativeModel _model;
 
   GeminiService() {
-    final apiKey =  dotenv.env['GEMINI_API_KEY'];
+    final apiKey = dotenv.env['GEMINI_API_KEY'];
     if (apiKey == null) {
       throw Exception('GEMINI_API_KEY not found in environment variables');
     }
