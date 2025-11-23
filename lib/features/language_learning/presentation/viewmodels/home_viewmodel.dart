@@ -16,27 +16,28 @@ enum HomeState {
 }
 
 class HomeViewModel extends ChangeNotifier {
-  // -------------------- App / UI state --------------------
+  // State management
   HomeState _state = HomeState.initial;
   String _errorMessage = '';
   String _statusMessage = '';
 
-  // -------------------- Camera --------------------
+  // Camera related
   CameraController? _cameraController;
   List<CameraDescription> _cameras = [];
   bool _isCameraInitialized = false;
   bool _showCamera = false;
-  int _currentCameraIndex = 1; // 0 front, 1 back
+  int _currentCameraIndex = 1; // 0 for front, 1 for back (default to back)
 
-  // -------------------- Model (TFLite) --------------------
+  // Model related
   ImageClassificationHelper? _imageClassificationHelper;
   bool _isModelLoaded = false;
-  bool _isClassifying = false; // separate processing flag for classification
 
-  // -------------------- Detection / Sentence building --------------------
+  // Detection related
   String _currentPrediction = '';
   double _confidence = 0.0;
+  bool _isProcessing = false;
 
+  // Sentence accumulation related
   String _accumulatedSentence = '';
   String _pendingWord = '';
   double _pendingConfidence = 0.0;
@@ -44,26 +45,16 @@ class HomeViewModel extends ChangeNotifier {
   static const Duration _wordDelay = Duration(seconds: 5);
   static const double _confidenceThreshold = 0.95;
 
-  // -------------------- Interpreter (Gemini) --------------------
+  // Sign Language Interpreter related
   final GeminiService _geminiService = GeminiService();
   final List<String> _interpretationHistory = [];
   String _candidateInterpretation = '';
   String _overallResult = '';
   bool _isInterpreting = false;
-
-  // Interpreter processing state & cooldown/backoff
-  bool _isInterpretingProcessing = false; // separate flag
   Timer? _captureTimer;
-  static final Duration _captureInterval =
-      Duration(seconds: 20); // safer default
-  DateTime _lastGeminiCall = DateTime.fromMillisecondsSinceEpoch(0);
-  static const Duration _geminiCooldown = Duration(seconds: 20);
+  static const Duration _captureInterval = Duration(seconds: 5);
 
-  // backoff on errors (seconds)
-  int _geminiBackoffSeconds = 0; // 0 = no backoff
-  static const int _geminiBackoffMax = 300; // max 5 minutes
-
-  // -------------------- Getters --------------------
+  // Getters
   HomeState get state => _state;
   String get errorMessage => _errorMessage;
   String get statusMessage => _statusMessage;
@@ -73,22 +64,22 @@ class HomeViewModel extends ChangeNotifier {
   bool get isModelLoaded => _isModelLoaded;
   String get currentPrediction => _currentPrediction;
   double get confidence => _confidence;
-  bool get isProcessing => _isClassifying || _isInterpretingProcessing;
+  bool get isProcessing => _isProcessing;
   bool get isReady => _state == HomeState.ready;
   String get accumulatedSentence => _accumulatedSentence;
   String get pendingWord => _pendingWord;
   double get pendingConfidence => _pendingConfidence;
   int get currentCameraIndex => _currentCameraIndex;
+
+  // Sign Language Interpreter getters
   String get overallResult => _overallResult;
   String get candidateInterpretation => _candidateInterpretation;
   bool get isInterpreting => _isInterpreting;
 
-  // -------------------- Private helpers --------------------
+  // Private methods
   void _setState(HomeState newState) {
-    if (_state != newState) {
-      _state = newState;
-      notifyListeners();
-    }
+    _state = newState;
+    notifyListeners();
   }
 
   void _setError(String error) {
@@ -101,7 +92,7 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // -------------------- Initialization --------------------
+  // Initialization
   Future<void> initializeApp() async {
     _setState(HomeState.initializing);
 
@@ -128,10 +119,14 @@ class HomeViewModel extends ChangeNotifier {
       _isModelLoaded = true;
       _setStatus('Model loaded successfully');
 
-      if (kDebugMode) print('Model loaded successfully');
+      if (kDebugMode) {
+        print('Model loaded successfully');
+      }
     } catch (e) {
       _setError('Error loading model: $e');
-      if (kDebugMode) print('Error loading model: $e');
+      if (kDebugMode) {
+        print('Error loading model: $e');
+      }
     }
   }
 
@@ -147,7 +142,7 @@ class HomeViewModel extends ChangeNotifier {
       }
 
       _cameraController = CameraController(
-        _cameras[_currentCameraIndex],
+        _cameras[_currentCameraIndex], // Use the selected camera
         ResolutionPreset.high,
         enableAudio: false,
       );
@@ -157,14 +152,18 @@ class HomeViewModel extends ChangeNotifier {
       _isCameraInitialized = true;
       _setStatus('Ready for detection');
 
-      if (kDebugMode) print('Camera initialized successfully');
+      if (kDebugMode) {
+        print('Camera initialized successfully');
+      }
     } catch (e) {
       _setError('Error initializing camera: $e');
-      if (kDebugMode) print('Error initializing camera: $e');
+      if (kDebugMode) {
+        print('Error initializing camera: $e');
+      }
     }
   }
 
-  // -------------------- Camera control --------------------
+  // Camera control
   void toggleCamera() {
     if (!_isCameraInitialized || _cameraController == null) return;
 
@@ -176,7 +175,7 @@ class HomeViewModel extends ChangeNotifier {
     } else {
       _setState(HomeState.ready);
       _cameraController!.stopImageStream();
-      // Reset transient UI values
+      // Clear prediction and cancel pending word when stopping camera
       _currentPrediction = '';
       _confidence = 0.0;
       _cancelPendingWord();
@@ -185,18 +184,24 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Switch between front and back camera
   Future<void> switchCamera() async {
     if (_cameras.length < 2 || !_isCameraInitialized) return;
 
     try {
-      final wasStreaming = _showCamera;
+      // Stop current camera stream if running
+      bool wasStreaming = _showCamera;
+      if (wasStreaming) {
+        await _cameraController?.stopImageStream();
+      }
 
-      if (wasStreaming) await _cameraController?.stopImageStream();
-
+      // Dispose current controller
       await _cameraController?.dispose();
 
+      // Switch camera index
       _currentCameraIndex = (_currentCameraIndex + 1) % _cameras.length;
 
+      // Initialize new camera
       _cameraController = CameraController(
         _cameras[_currentCameraIndex],
         ResolutionPreset.high,
@@ -205,240 +210,229 @@ class HomeViewModel extends ChangeNotifier {
 
       await _cameraController!.initialize();
 
+      // Resume streaming if it was active
       if (wasStreaming) {
         _cameraController!.startImageStream(_processCameraImage);
       }
 
       notifyListeners();
 
-      if (kDebugMode)
+      if (kDebugMode) {
         print(
             'Switched to camera: ${_currentCameraIndex == 0 ? 'Front' : 'Back'}');
+      }
     } catch (e) {
       _setError('Error switching camera: $e');
-      if (kDebugMode) print('Error switching camera: $e');
+      if (kDebugMode) {
+        print('Error switching camera: $e');
+      }
     }
   }
 
-  // -------------------- Image classification (stream) --------------------
+  // Image processing using ImageClassificationHelper
   void _processCameraImage(CameraImage cameraImage) async {
-    if (!_isModelLoaded || _imageClassificationHelper == null) return;
+    if (!_isModelLoaded || _isProcessing || _imageClassificationHelper == null)
+      return;
 
-    if (_isClassifying) return;
-    _isClassifying = true;
+    _isProcessing = true;
+    notifyListeners();
 
     try {
-      final classification =
+      // Use ImageClassificationHelper for inference
+      Map<String, double>? classification =
           await _imageClassificationHelper!.inferenceCameraFrame(cameraImage);
 
       if (classification.isNotEmpty) {
-        final sorted = (classification.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value)));
-        final best = sorted.first;
+        // Get the prediction with highest confidence
+        final sortedResults = (classification.entries.toList()
+          ..sort((a, b) =>
+              b.value.compareTo(a.value))); // Sort in descending order
 
-        final parts = best.key.split(' ');
-        String detectedWord;
-        if (parts.length > 1) {
-          detectedWord = parts[1];
+        final bestResult = sortedResults.first;
+        final resultParts = bestResult.key.split(' ');
+
+        String detectedWord = '';
+        double detectedConfidence = 0.0;
+
+        // Extract label and confidence
+        if (resultParts.length > 1) {
+          detectedWord = resultParts[1]; // Get the label part
+          detectedConfidence = bestResult.value;
         } else {
-          detectedWord = best.key;
+          detectedWord = bestResult.key;
+          detectedConfidence = bestResult.value;
         }
 
-        final detectedConfidence = best.value;
-
-        // Only update UI when something meaningful changed
-        final shouldUpdateUI = detectedConfidence > 0.5 &&
-            (detectedWord != _currentPrediction ||
-                (detectedConfidence - _confidence).abs() > 0.01);
-
-        if (shouldUpdateUI) {
+        // Update current prediction (always show for immediate feedback)
+        if (detectedConfidence > 0.5) {
           _currentPrediction = detectedWord;
           _confidence = detectedConfidence;
-          notifyListeners();
-        }
 
-        if (detectedConfidence > _confidenceThreshold) {
+          // Handle word accumulation for high confidence detections
           _handleWordAccumulation(detectedWord, detectedConfidence);
         } else {
-          // low confidence -> cancel pending
-          _cancelPendingWord();
-        }
-      } else {
-        // no result
-        if (_currentPrediction.isNotEmpty) {
           _currentPrediction = '';
           _confidence = 0.0;
-          notifyListeners();
+          _cancelPendingWord(); // Cancel if confidence drops
         }
+      } else {
+        _currentPrediction = '';
+        _confidence = 0.0;
         _cancelPendingWord();
       }
     } catch (e) {
-      if (kDebugMode) print('Error processing camera image: $e');
+      if (kDebugMode) {
+        print('Error processing image: $e');
+      }
       _currentPrediction = '';
       _confidence = 0.0;
       _cancelPendingWord();
-      notifyListeners();
-    } finally {
-      _isClassifying = false;
     }
+
+    _isProcessing = false;
+    notifyListeners();
   }
 
-  // -------------------- Word accumulation --------------------
+  // Handle word accumulation with timing logic
   void _handleWordAccumulation(String word, double confidence) {
-    if (confidence < _confidenceThreshold) return;
+    // Only process words with confidence >= 95%
+    if (confidence < _confidenceThreshold) {
+      return;
+    }
 
-    // if new word or confidence changed significantly
+    // If this is a new word or confidence changed significantly
     if (_pendingWord != word ||
         (_pendingConfidence - confidence).abs() > 0.05) {
-      _cancelPendingWord();
+      _cancelPendingWord(); // Cancel previous timer
 
       _pendingWord = word;
       _pendingConfidence = confidence;
 
-      _wordTimer = Timer(_wordDelay, () => _appendWordToSentence(word));
+      // Start new timer for 5 seconds
+      _wordTimer = Timer(_wordDelay, () {
+        _appendWordToSentence(word);
+      });
+
       notifyListeners();
     }
   }
 
+  // Append word to accumulated sentence
   void _appendWordToSentence(String word) {
+    // Check if this word is the same as the last word in the sentence
     if (_accumulatedSentence.isNotEmpty) {
       final words = _accumulatedSentence.split(' ');
       if (words.isNotEmpty && words.last.toLowerCase() == word.toLowerCase()) {
-        // duplicate, ignore
-        _clearPendingWordFields();
+        // Don't append if it's the same as the last word
+        _pendingWord = '';
+        _pendingConfidence = 0.0;
+        _wordTimer = null;
         notifyListeners();
         return;
       }
     }
 
-    _accumulatedSentence =
-        _accumulatedSentence.isEmpty ? word : '$_accumulatedSentence $word';
-    _clearPendingWordFields();
+    // Append the word to the sentence
+    if (_accumulatedSentence.isEmpty) {
+      _accumulatedSentence = word;
+    } else {
+      _accumulatedSentence += ' $word';
+    }
+
+    // Clear pending word after adding
+    _pendingWord = '';
+    _pendingConfidence = 0.0;
+    _wordTimer = null;
+
     notifyListeners();
   }
 
-  void _clearPendingWordFields() {
-    _pendingWord = '';
-    _pendingConfidence = 0.0;
+  // Cancel pending word addition
+  void _cancelPendingWord() {
     _wordTimer?.cancel();
     _wordTimer = null;
+    _pendingWord = '';
+    _pendingConfidence = 0.0;
   }
 
-  void _cancelPendingWord() {
-    _clearPendingWordFields();
-  }
-
+  // Clear accumulated sentence
   void clearSentence() {
     _accumulatedSentence = '';
     _cancelPendingWord();
     notifyListeners();
   }
 
-  // -------------------- Interpreter (capture + Gemini) --------------------
+  // Sign Language Interpreter methods
   Future<void> processImage(XFile image) async {
-    // Prevent parallel Gemini calls
-    if (_isInterpretingProcessing) return;
+    if (_isProcessing) return;
 
-    // Respect cooldown + backoff
-    final now = DateTime.now();
-    final sinceLast = now.difference(_lastGeminiCall);
-    if (sinceLast < _geminiCooldown) {
-      if (kDebugMode) print('Skipping Gemini call: cooldown active');
-      return;
-    }
-
-    if (_geminiBackoffSeconds > 0) {
-      if (kDebugMode)
-        print(
-            'Skipping Gemini call: backoff active for $_geminiBackoffSeconds seconds');
-      return;
-    }
-
-    _isInterpretingProcessing = true;
+    _isProcessing = true;
     notifyListeners();
 
     try {
-      _lastGeminiCall = DateTime.now();
       final result = await _geminiService.interpretSignLanguage(image);
-
       if (result.isNotEmpty) {
+        // Add the candidate to history
         _interpretationHistory.add(result);
+
+        // Update overall result by joining all history
         _overallResult = _interpretationHistory.join(' ');
+
+        // Set the candidate as the latest result
         _candidateInterpretation = result;
-        notifyListeners();
       }
-
-      // success -> reset backoff
-      _geminiBackoffSeconds = 0;
     } catch (e) {
-      if (kDebugMode) print('Error interpreting image: $e');
-
-      // Basic detection of quota/rate-limit in exception message
-      final msg = e.toString().toLowerCase();
-      if (msg.contains('quota') ||
-          msg.contains('rate') ||
-          msg.contains('limit')) {
-        // increase backoff exponentially (start with 30s)
-        _geminiBackoffSeconds =
-            (_geminiBackoffSeconds == 0) ? 30 : (_geminiBackoffSeconds * 2);
-        if (_geminiBackoffSeconds > _geminiBackoffMax)
-          _geminiBackoffSeconds = _geminiBackoffMax;
-
-        // schedule clearing backoff after _geminiBackoffSeconds
-        Timer(Duration(seconds: _geminiBackoffSeconds), () {
-          _geminiBackoffSeconds = 0;
-          if (kDebugMode) print('Gemini backoff cleared');
-        });
-
-        // pause capturing while backoff active
-        _stopCapturing();
-      } else {
-        _setError('Error processing image: $e');
+      if (kDebugMode) {
+        print('Error processing image: $e');
       }
+      _setError('Error processing image: $e');
     } finally {
-      _isInterpretingProcessing = false;
+      _isProcessing = false;
       notifyListeners();
     }
   }
 
   void _startCapturing() {
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
-      if (kDebugMode) print('Camera controller not initialized');
+      if (kDebugMode) {
+        print('Camera controller not initialized');
+      }
       return;
     }
 
     if (_captureTimer != null && _captureTimer!.isActive) {
-      if (kDebugMode) print('Capture timer already running');
+      if (kDebugMode) {
+        print('Capture timer already running');
+      }
       return;
     }
 
-    // capture immediately (but respects cooldown/backoff inside processImage)
+    // Capture immediately when starting
     _captureImage();
 
-    // periodic capture
-    _captureTimer = Timer.periodic(_captureInterval, (_) => _captureImage());
-    if (kDebugMode)
-      print(
-          'Started capture timer with interval: ${_captureInterval.inSeconds}s');
+    // Then capture every 5 seconds
+    _captureTimer = Timer.periodic(_captureInterval, (timer) {
+      _captureImage();
+    });
   }
 
   void _stopCapturing() {
     _captureTimer?.cancel();
     _captureTimer = null;
-    if (kDebugMode) print('Stopped capture timer');
   }
 
   Future<void> _captureImage() async {
     if (_cameraController == null || !_cameraController!.value.isInitialized)
       return;
+    if (_isProcessing) return;
 
-    // if Gemini busy or in cooldown/backoff, processImage will early return
     try {
-      // takePicture is heavier but kept for accuracy; protected by cooldown & backoff
       final xFile = await _cameraController!.takePicture();
       await processImage(xFile);
     } catch (e) {
-      if (kDebugMode) print('Error capturing image: $e');
+      if (kDebugMode) {
+        print('Error capturing image: $e');
+      }
     }
   }
 
@@ -446,32 +440,17 @@ class HomeViewModel extends ChangeNotifier {
     _isInterpreting = !_isInterpreting;
 
     if (_isInterpreting) {
-      _onStartInterpreting();
+      _interpretationHistory.clear();
+      _overallResult = '';
+      _candidateInterpretation = '';
+      _startCapturing();
     } else {
-      _onStopInterpreting();
+      _stopCapturing();
+      if (_interpretationHistory.isNotEmpty) {
+        _generateSummary();
+      }
     }
 
-    notifyListeners();
-  }
-
-  void _onStartInterpreting() {
-    _resetInterpretationState();
-    _lastGeminiCall = DateTime.fromMillisecondsSinceEpoch(0);
-    _geminiBackoffSeconds = 0;
-    _startCapturing();
-  }
-
-  void _onStopInterpreting() {
-    _stopCapturing();
-    if (_interpretationHistory.isNotEmpty) {
-      _generateSummary();
-    }
-  }
-
-  void _resetInterpretationState() {
-    _interpretationHistory.clear();
-    _overallResult = '';
-    _candidateInterpretation = '';
     notifyListeners();
   }
 
@@ -481,13 +460,17 @@ class HomeViewModel extends ChangeNotifier {
     try {
       final summary =
           await _geminiService.generateSummary(_interpretationHistory);
-      if (kDebugMode) print('Summary generated: $summary');
+      if (kDebugMode) {
+        print('Summary generated: $summary');
+      }
     } catch (e) {
-      if (kDebugMode) print('Error generating summary: $e');
+      if (kDebugMode) {
+        print('Error generating summary: $e');
+      }
     }
   }
 
-  // -------------------- Reset & cleanup --------------------
+  // Reset and cleanup
   void resetState() {
     _state = HomeState.initial;
     _errorMessage = '';
@@ -495,11 +478,11 @@ class HomeViewModel extends ChangeNotifier {
     _showCamera = false;
     _currentPrediction = '';
     _confidence = 0.0;
-    _isClassifying = false;
+    _isProcessing = false;
     _accumulatedSentence = '';
     _cancelPendingWord();
 
-    // Interpreter state
+    // Reset interpreter state
     _isInterpreting = false;
     _interpretationHistory.clear();
     _overallResult = '';
