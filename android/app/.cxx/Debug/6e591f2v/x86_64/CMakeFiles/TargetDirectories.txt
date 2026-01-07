@@ -1,0 +1,2 @@
+/Users/macbookpro2021/development/mine/tandakita/android/app/.cxx/Debug/6e591f2v/x86_64/CMakeFiles/edit_cache.dir
+/Users/macbookpro2021/development/mine/tandakita/android/app/.cxx/Debug/6e591f2v/x86_64/CMakeFiles/rebuild_cache.dir

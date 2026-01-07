@@ -1,0 +1,2 @@
+/Users/macbookpro2021/development/mine/tandakita/android/app/.cxx/RelWithDebInfo/3w301s6l/armeabi-v7a/CMakeFiles/edit_cache.dir
+/Users/macbookpro2021/development/mine/tandakita/android/app/.cxx/RelWithDebInfo/3w301s6l/armeabi-v7a/CMakeFiles/rebuild_cache.dir

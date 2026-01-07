@@ -30,7 +30,7 @@ if (flutterVersionName == null) {
 android {
     namespace "com.smile.tandakita"
     compileSdk = 36
-    ndkVersion flutter.ndkVersion
+    ndkVersion "27.0.12077973"   // support 16 KB memory page size
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
