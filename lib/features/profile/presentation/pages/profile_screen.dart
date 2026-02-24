@@ -6,7 +6,7 @@ import 'package:tandakita/features/authentication/presentation/pages/login_scree
 import 'package:tandakita/features/language_learning/presentation/pages/language_selection_screen.dart';
 import 'package:tandakita/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:tandakita/features/profile/presentation/viewmodel/profile_viewmodel.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:tandakita/l10n/app_localizations.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});

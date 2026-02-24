@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:tandakita/l10n/app_localizations.dart';
+
 import 'package:provider/provider.dart';
 import 'package:tandakita/features/language_learning/presentation/pages/gif_maker_tutorial_screen.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/add_sign_language_viewmodel.dart';

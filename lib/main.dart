@@ -2,7 +2,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:tandakita/l10n/app_localizations.dart';
+
 import 'package:provider/provider.dart';
 import 'package:tandakita/features/authentication/presentation/viewmodel/login_viewmodel.dart';
 import 'package:tandakita/features/language_learning/presentation/viewmodels/language_selection_viewmodel.dart';

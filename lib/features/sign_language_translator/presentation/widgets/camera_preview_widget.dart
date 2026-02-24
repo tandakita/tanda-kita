@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:tandakita/l10n/app_localizations.dart';
 
 class CameraPreviewWidget extends StatelessWidget {
   final CameraController? cameraController;

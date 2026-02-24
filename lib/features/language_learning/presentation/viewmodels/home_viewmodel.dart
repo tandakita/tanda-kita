@@ -231,8 +231,11 @@ class HomeViewModel extends ChangeNotifier {
 
   // Image processing using ImageClassificationHelper
   void _processCameraImage(CameraImage cameraImage) async {
-    if (!_isModelLoaded || _isProcessing || _imageClassificationHelper == null)
+    if (!_isModelLoaded ||
+        _isProcessing ||
+        _imageClassificationHelper == null) {
       return;
+    }
 
     _isProcessing = true;
     notifyListeners();
