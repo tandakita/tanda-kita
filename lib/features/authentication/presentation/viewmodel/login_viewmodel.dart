@@ -23,9 +23,7 @@ class LoginViewModel extends ChangeNotifier {
   final passwordController = TextEditingController();
 
   String? errorMessage;
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: ['email'],
-  );
+  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
 
   // ✅ Tambahkan getter user
   User? get user => _firebaseAuth.currentUser;
@@ -63,14 +61,12 @@ class LoginViewModel extends ChangeNotifier {
   Future<UserCredential?> signInWithGoogle() async {
     try {
       _isLoadGoodle = true;
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) return null;
+      final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
 
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
       final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
+        accessToken: googleAuth.idToken,
         idToken: googleAuth.idToken,
       );
 
