@@ -6,14 +6,14 @@ import 'package:tandakita/core/helper/image_classification_helper.dart';
 class CameraScreen extends StatefulWidget {
   const CameraScreen({required this.onClassificationUpdate, super.key});
 
-
   final Function(String) onClassificationUpdate;
 
   @override
   State<StatefulWidget> createState() => CameraScreenState();
 }
 
-class CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver {
+class CameraScreenState extends State<CameraScreen>
+    with WidgetsBindingObserver {
   late CameraController cameraController;
   late ImageClassificationHelper imageClassificationHelper;
   Map<String, double>? classification;
@@ -21,10 +21,13 @@ class CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver 
   int currentActiveCamera = 1; // 0 for front, 1 for back
 
   // init camera
-  initCamera() async {
+  void initCamera() async {
     final cameraDescription = (await availableCameras())[currentActiveCamera];
-    cameraController = CameraController(cameraDescription, ResolutionPreset.high,
-        imageFormatGroup: Platform.isIOS ? ImageFormatGroup.bgra8888 : ImageFormatGroup.yuv420);
+    cameraController = CameraController(
+        cameraDescription, ResolutionPreset.high,
+        imageFormatGroup: Platform.isIOS
+            ? ImageFormatGroup.bgra8888
+            : ImageFormatGroup.yuv420);
     cameraController.initialize().then((value) {
       cameraController.startImageStream(imageAnalysis);
       if (mounted) {
@@ -39,19 +42,19 @@ class CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver 
       return;
     }
     _isProcessing = true;
-    classification = await imageClassificationHelper.inferenceCameraFrame(cameraImage);
+    classification =
+        await imageClassificationHelper.inferenceCameraFrame(cameraImage);
     _isProcessing = false;
     if (mounted) {
       if (classification != null) {
         final classificationResult = (classification!.entries.toList()
-          ..sort(
+              ..sort(
                 (a, b) => a.value.compareTo(b.value),
-          ))
+              ))
             .reversed
             .take(1)
-            .map(
-              (e) => '${e.key.split(' ')[1]} ${e.value.toStringAsFixed(2)}'
-        ).first;
+            .map((e) => '${e.key.split(' ')[1]} ${e.value.toStringAsFixed(2)}')
+            .first;
         widget.onClassificationUpdate(classificationResult);
       }
       setState(() {});
@@ -90,7 +93,7 @@ class CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver 
     super.dispose();
   }
 
-  Widget cameraWidget(context) {
+  Widget cameraWidget(BuildContext context) {
     var camera = cameraController.value;
     // fetch screen size
     final size = MediaQuery.of(context).size;
@@ -116,7 +119,9 @@ class CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver 
 
     list.add(
       SizedBox(
-        child: (!cameraController.value.isInitialized) ? Container() : cameraWidget(context),
+        child: (!cameraController.value.isInitialized)
+            ? Container()
+            : cameraWidget(context),
       ),
     );
     // list.add(Align(
@@ -163,16 +168,20 @@ class CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver 
         children: [
           IconButton(
             color: Colors.black,
-            icon: const Icon(Icons.flip_camera_ios, color: Colors.black,),
+            icon: const Icon(
+              Icons.flip_camera_ios,
+              color: Colors.black,
+            ),
             onPressed: () async {
               // stop image stream
               await cameraController.stopImageStream();
               // switch camera
               setState(() {
-                currentActiveCamera = (currentActiveCamera + 1) % 2; // toggle between 0 and 1
+                currentActiveCamera =
+                    (currentActiveCamera + 1) % 2; // toggle between 0 and 1
               });
               // reinitialize camera
-              await initCamera();
+              initCamera();
             },
           ),
           SizedBox(

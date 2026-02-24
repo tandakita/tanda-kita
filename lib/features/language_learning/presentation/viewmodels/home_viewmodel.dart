@@ -425,8 +425,9 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<void> _captureImage() async {
-    if (_cameraController == null || !_cameraController!.value.isInitialized)
+    if (_cameraController == null || !_cameraController!.value.isInitialized) {
       return;
+    }
     if (_isProcessing) return;
 
     try {
