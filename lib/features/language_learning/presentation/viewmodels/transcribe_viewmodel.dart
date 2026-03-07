@@ -292,10 +292,12 @@ class TranscribeViewModel extends ChangeNotifier {
         },
         listenFor: const Duration(minutes: 10), // Much longer duration
         pauseFor: const Duration(seconds: 10), // Longer pause tolerance
-        partialResults: true,
+        listenOptions: stt.SpeechListenOptions(
+          partialResults: true,
+          cancelOnError: false,
+          listenMode: stt.ListenMode.confirmation,
+        ),
         localeId: _indonesianLocaleId,
-        cancelOnError: false, // Don't stop on errors
-        listenMode: stt.ListenMode.confirmation, // Keep listening mode
       );
     } catch (e) {
       if (!_manualStop) {

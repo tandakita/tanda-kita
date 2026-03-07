@@ -36,7 +36,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace "com.smile.tandakita"
     compileSdk = 36
-    ndkVersion "27.0.12077973"   // support 16 KB memory page size
+    ndkVersion "28.2.13676358"   // support 16 KB memory page size
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -87,6 +87,6 @@ flutter {
 
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20"
-    implementation 'org.tensorflow:tensorflow-lite:2.14.0'
-    implementation 'org.tensorflow:tensorflow-lite-gpu:2.14.0'
+    // implementation 'org.tensorflow:tensorflow-lite:2.14.0'
+    // implementation 'org.tensorflow:tensorflow-lite-gpu:2.14.0'
 }

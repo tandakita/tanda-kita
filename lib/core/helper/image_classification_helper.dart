@@ -96,19 +96,35 @@ class ImageClassificationHelper {
   // inference camera frame
   Future<Map<String, double>> inferenceCameraFrame(
       CameraImage cameraImage) async {
-    final isFloatInput =
-        inputTensor.type == TfLiteType.kTfLiteFloat32; // normalize if true
-    var isolateModel = InferenceModel(cameraImage, null, interpreter.address,
-        labels, inputTensor.shape, outputTensor.shape, isFloatInput);
+    final isFloatInput = inputTensor.type == TensorType.float32;
+
+    var isolateModel = InferenceModel(
+      cameraImage,
+      null,
+      interpreter.address,
+      labels,
+      inputTensor.shape,
+      outputTensor.shape,
+      isFloatInput,
+    );
+
     return _inference(isolateModel);
   }
 
   // inference still image
   Future<Map<String, double>> inferenceImage(Image image) async {
-    final isFloatInput =
-        inputTensor.type == TfLiteType.kTfLiteFloat32; // normalize if true
-    var isolateModel = InferenceModel(null, image, interpreter.address, labels,
-        inputTensor.shape, outputTensor.shape, isFloatInput);
+    final isFloatInput = inputTensor.type == TensorType.float32;
+
+    var isolateModel = InferenceModel(
+      null,
+      image,
+      interpreter.address,
+      labels,
+      inputTensor.shape,
+      outputTensor.shape,
+      isFloatInput,
+    );
+
     return _inference(isolateModel);
   }
 

@@ -30,7 +30,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
           child: Wrap(
             children: [
@@ -38,18 +38,26 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 leading: const Icon(Icons.photo_camera),
                 title: const Text('Ambil dari Kamera'),
                 onTap: () async {
+                  Navigator.pop(sheetContext);
+
                   final img = await viewModel.pickImage(fromCamera: true);
-                  if (img != null) setState(() => _image = img);
-                  if (mounted) Navigator.pop(context);
+
+                  if (img != null && mounted) {
+                    setState(() => _image = img);
+                  }
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library),
                 title: const Text('Pilih dari Galeri'),
                 onTap: () async {
+                  Navigator.pop(sheetContext);
+
                   final img = await viewModel.pickImage(fromCamera: false);
-                  if (img != null) setState(() => _image = img);
-                  if (mounted) Navigator.pop(context);
+
+                  if (img != null && mounted) {
+                    setState(() => _image = img);
+                  }
                 },
               ),
             ],
