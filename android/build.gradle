@@ -1,10 +1,10 @@
+// ==============================
+// ANDROID PROJECT BUILD.GRADLE
+// Clean version for Flutter 3.38+
+// ==============================
+
 buildscript {
-    ext.kotlin_version = '2.1.0'
-    ext {
-        compileSdkVersion = 36
-        targetSdkVersion  = 36
-        appCompatVersion  = "1.6.1"
-    }
+    ext.kotlin_version = "2.1.0"
 
     repositories {
         google()
@@ -12,39 +12,32 @@ buildscript {
     }
 
     dependencies {
-        // Android Gradle Plugin
-        classpath 'com.android.tools.build:gradle:8.4.0'
+        // Android Gradle Plugin (match settings.gradle)
+        classpath "com.android.tools.build:gradle:8.9.1"
 
-        // Kotlin Plugin
+        // Kotlin Gradle Plugin
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
 
-        // Google Services (FCM, Analytics, Crashlytics)
-        classpath 'com.google.gms:google-services:4.4.2'
+        // Google Services (Firebase)
+        classpath "com.google.gms:google-services:4.4.2"
     }
 }
 
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
+// ❗ Repository TIDAK BOLEH di allprojects pada Gradle modern
+// Semua repository harus di settings.gradle
 
-rootProject.buildDir = '../build'
+rootProject.buildDir = "../build"
 
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
 
-
-// clean build
-tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+// Pastikan module :app dievaluasi dulu (Flutter requirement)
+subprojects {
+    project.evaluationDependsOn(":app")
 }
 
-configurations.all {
-    resolutionStrategy {
-        // Memaksa versi core-ktx tertentu untuk kompatibilitas
-        force 'androidx.core:core-ktx:1.12.0'
-    }
+// Task clean standar
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
 }

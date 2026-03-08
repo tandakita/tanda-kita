@@ -1,114 +1,111 @@
 #!/bin/bash
-progname="${0##*/}"
-progname="${progname%.sh}"
+set -euo pipefail
 
-# penggunaan: check_elf_alignment.sh [path ke *.so | path ke *.apk]
-
-cleanup_trap() {
-  if [ -n "${tmp}" -a -d "${tmp}" ]; then
-    rm -rf ${tmp}
-  fi
-  exit $1
-}
-
-usage() {
-  echo "Script host-side untuk memeriksa alignment ELF pada shared library."
-  echo "Library akan ditandai SELARAS (ALIGNED) jika segment ELF-nya"
-  echo "memiliki alignment 16 KB atau 64 KB. Jika tidak, akan ditandai TIDAK SELARAS (UNALIGNED)."
-  echo
-  echo "Penggunaan: ${progname} [path-input|APK-input|APEX-input]"
-}
-
-if [ ${#} -ne 1 ]; then
-  usage
-  exit
+# --- CONFIGURATION ---
+AAB="$1"
+if [[ ! -f "$AAB" ]]; then
+    echo "Usage: $0 <path_to_app>.aab"
+    exit 1
 fi
 
-case ${1} in
-  --help | -h | -\?)
-    usage
-    exit
-    ;;
-
-  *)
-    dir="${1}"
-    ;;
-esac
-
-if ! [ -f "${dir}" -o -d "${dir}" ]; then
-  echo "File tidak valid: ${dir}" >&2
-  exit 1
+# Pastikan NDK terinstall
+if [[ -z "${ANDROID_NDK_HOME:-}" ]]; then
+    # Mencoba lokasi default di macOS/Linux
+    ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/$(ls -1 $HOME/Library/Android/sdk/ndk 2>/dev/null | sort -r | head -n 1)"
+    if [[ ! -d "$ANDROID_NDK_HOME" ]]; then
+        echo "❌ Error: Simpan path NDK di variabel ANDROID_NDK_HOME"
+        exit 1
+    fi
 fi
 
-# --- Jika input adalah APK ---
-if [[ "${dir}" == *.apk ]]; then
-  trap 'cleanup_trap' EXIT
-
-  echo
-  echo "Menganalisis APK secara rekursif: $dir"
-  echo
-
-  if { zipalign --help 2>&1 | grep -q "\-P <pagesize_kb>"; }; then
-    echo "=== Pemeriksaan ZIP Alignment APK ==="
-    zipalign -v -c -P 16 4 "${dir}" | egrep 'lib/arm64-v8a|lib/x86_64|Verification'
-    echo "====================================="
-  else
-    echo "CATATAN: Pemeriksaan zip alignment memerlukan build-tools 35.0.0-rc3 atau lebih baru."
-    echo "  Install dengan perintah:"
-    echo
-    echo "    sdkmanager \"build-tools;35.0.0-rc3\""
-  fi
-
-  dir_filename=$(basename "${dir}")
-  tmp=$(mktemp -d -t "${dir_filename%.apk}_out_XXXXX")
-  unzip "${dir}" lib/* -d "${tmp}" >/dev/null 2>&1
-  dir="${tmp}"
+# Cari llvm-objdump secara dinamis
+OBJDUMP=$(find "$ANDROID_NDK_HOME" -name "llvm-objdump" | head -n 1)
+if [[ ! -x "$OBJDUMP" ]]; then
+    echo "❌ Error: llvm-objdump tidak ditemukan di NDK!"
+    exit 1
 fi
 
-# --- Jika input adalah APEX ---
-if [[ "${dir}" == *.apex ]]; then
-  trap 'cleanup_trap' EXIT
-
-  echo
-  echo "Menganalisis APEX secara rekursif: $dir"
-  echo
-
-  dir_filename=$(basename "${dir}")
-  tmp=$(mktemp -d -t "${dir_filename%.apex}_out_XXXXX")
-  deapexer extract "${dir}" "${tmp}" || { echo "Gagal mengekstrak APEX." && exit 1; }
-  dir="${tmp}"
-fi
-
-RED="\e[31m"
-GREEN="\e[32m"
-ENDCOLOR="\e[0m"
-
-unaligned_libs=()
-
-echo
-echo "=== Pemeriksaan ELF Alignment ==="
-
-matches="$(find "${dir}" -type f)"
-IFS=$'\n'
-for match in $matches; do
-  [[ "${match}" == *".apk" ]] && echo "PERINGATAN: script tidak menganalisis .apk secara rekursif: ${match}"
-  [[ "${match}" == *".apex" ]] && echo "PERINGATAN: script tidak menganalisis .apex secara rekursif: ${match}"
-
-  [[ $(file "${match}") == *"ELF"* ]] || continue
-
-  res="$(objdump -p "${match}" | grep LOAD | awk '{ print $NF }' | head -1)"
-  if [[ $res =~ 2\*\*(1[4-9]|[2-9][0-9]|[1-9][0-9]{2,}) ]]; then
-    echo -e "${match}: ${GREEN}SELARAS${ENDCOLOR} ($res)"
-  else
-    echo -e "${match}: ${RED}TIDAK SELARAS${ENDCOLOR} ($res)"
-    unaligned_libs+=("${match}")
-  fi
+# Cek dependensi
+for cmd in bundletool unzip; do
+    if ! command -v $cmd &> /dev/null; then
+        echo "❌ Error: $cmd tidak ditemukan. Silakan install terlebih dahulu."
+        exit 1
+    fi
 done
 
-if [ ${#unaligned_libs[@]} -gt 0 ]; then
-  echo -e "${RED}Ditemukan ${#unaligned_libs[@]} library yang TIDAK SELARAS (hanya arm64-v8a/x86_64 yang perlu selaras).${ENDCOLOR}"
-elif [ -n "${dir_filename}" ]; then
-  echo -e "Verifikasi ELF Berhasil"
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+echo "📦 Memproses AAB: $(basename "$AAB")..."
+
+# 1. Build APKS dari AAB (Mode universal paling mudah untuk di-scan)
+bundletool build-apks \
+  --bundle="$AAB" \
+  --output="$TMP/app.apks" \
+  --mode=universal >/dev/null 2>&1
+
+# 2. Extract Universal APK dari APKS (APKS adalah file ZIP)
+unzip -q "$TMP/app.apks" -d "$TMP/extracted_apks"
+UNIVERSAL_APK="$TMP/extracted_apks/universal.apk"
+
+# 3. Unzip isi APK untuk mengambil library .so
+unzip -q "$UNIVERSAL_APK" -d "$TMP/contents"
+
+echo "🔍 Memeriksa Library 64-bit untuk Alignment 16KB..."
+echo "------------------------------------------------------"
+
+FAIL=0
+# Cari library .so di folder lib/arm64-v8a dan lib/x86_64
+LIBS=$(find "$TMP/contents/lib" -name "*.so" | grep -E "arm64-v8a|x86_64" || true)
+
+if [[ -z "$LIBS" ]]; then
+    echo "⚠️  Tidak ditemukan library native 64-bit (.so)."
+    exit 0
 fi
 
-echo "================================="
+while IFS= read -r so; do
+    # Ambil nilai alignment menggunakan llvm-objdump
+    # Kita mencari baris LOAD yang menentukan page alignment
+    ALIGN_LINES=$("$OBJDUMP" -p "$so" | grep "LOAD" | grep "align" || true)
+    
+    IS_INCOMPATIBLE=0
+    CURRENT_MAX_ALIGN=0
+
+    while IFS= read -r line; do
+        # Extract nilai setelah 'align' (bisa berupa 2**12, 0x1000, atau 4096)
+        ALIGN_VAL=$(echo "$line" | sed 's/.*align //')
+        
+        # Konversi format 2**X ke integer
+        if [[ "$ALIGN_VAL" =~ 2\*\*([0-9]+) ]]; then
+            VAL=$(( 2 ** ${BASH_REMATCH[1]} ))
+        else
+            # Menangani hex (0x) atau desimal
+            VAL=$(printf "%d" "$ALIGN_VAL")
+        fi
+
+        if [[ $VAL -gt $CURRENT_MAX_ALIGN ]]; then
+            CURRENT_MAX_ALIGN=$VAL
+        fi
+
+        if (( VAL < 16384 )); then
+            IS_INCOMPATIBLE=1
+        fi
+    done <<< "$ALIGN_LINES"
+
+    REL_PATH="${so#$TMP/contents/}"
+    if (( IS_INCOMPATIBLE )); then
+        echo "❌ FAIL: ${CURRENT_MAX_ALIGN} bytes -> $REL_PATH"
+        FAIL=1
+    else
+        echo "✅ PASS: ${CURRENT_MAX_ALIGN} bytes -> $REL_PATH"
+    fi
+done <<< "$LIBS"
+
+echo "------------------------------------------------------"
+if (( FAIL )); then
+    echo "🚨 STATUS: GAGAL. Library Anda masih menggunakan 4KB alignment."
+    echo "Tips: Tambahkan '-Wl,-z,max-page-size=16384' di Android Studio C++ flags."
+    exit 1
+else
+    echo "🎉 STATUS: BERHASIL. App mendukung 16KB page memory."
+fi

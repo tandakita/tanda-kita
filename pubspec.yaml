@@ -1,6 +1,6 @@
 name: tandakita
 description: A new Flutter project.
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -11,7 +11,7 @@ dependencies:
     sdk: flutter
   intl: any
 
-  camera: ^0.11.4
+  camera: ^0.12.0
   cupertino_icons: ^1.0.2
   cloud_firestore: ^6.1.0
 
